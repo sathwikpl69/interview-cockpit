@@ -1,9 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // No cacheComponents / partialPrefetching: every page is client-only behind the sign-in gate, so there is nothing to prerender.
   turbopack: {
     rules: {
       "*.css": {

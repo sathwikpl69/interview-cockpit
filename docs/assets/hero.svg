@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" width="960" height="320" role="img" aria-label="Interview Cockpit – a 60-minute interview with a stage clock, rubric and live score">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f171d"/>
+      <stop offset="1" stop-color="#16212a"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#3fb5ad" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#3fb5ad" stop-opacity="0"/>
+    </radialGradient>
+    <style>
+      .t { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+      .m { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      @keyframes pulse { 0%,100% { opacity: .55; transform: scale(1); } 50% { opacity: 1; transform: scale(1.06); } }
+      @keyframes fill { from { stroke-dashoffset: var(--len); } to { stroke-dashoffset: 0; } }
+      @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+      @keyframes cycle { 0%, 4% { opacity: 0; transform: translateY(6px); } 8%, 30% { opacity: 1; transform: none; } 34%, 100% { opacity: 0; transform: translateY(-6px); } }
+      @keyframes blink { 50% { opacity: 0; } }
+      @keyframes drift { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+      .hand { transform-origin: 190px 168px; animation: spin 6s linear infinite; }
+      .glow { transform-origin: 190px 168px; animation: pulse 3s ease-in-out infinite; }
+      .arc { fill: none; stroke-width: 10; stroke-linecap: round; animation: fill 1.2s ease-out both; }
+      .a1 { --len: 19; stroke-dasharray: 19 100; animation-delay: .1s; }
+      .a2 { --len: 16; stroke-dasharray: 16 100; animation-delay: .6s; }
+      .a3 { --len: 21; stroke-dasharray: 21 100; animation-delay: 1.1s; }
+      .a4 { --len: 32; stroke-dasharray: 32 100; animation-delay: 1.6s; }
+      .a5 { --len: 7;  stroke-dasharray: 7 100;  animation-delay: 2.1s; }
+      .title { animation: rise .8s ease-out both .2s; }
+      .sub { animation: rise .8s ease-out both .5s; }
+      .tag { opacity: 0; animation: cycle 9s ease-in-out infinite; }
+      .tag2 { animation-delay: 3s; } .tag3 { animation-delay: 6s; }
+      .caret { animation: blink 1s step-end infinite; }
+      .chip { animation: drift 4s ease-in-out infinite; }
+      .chip2 { animation-delay: 1.3s; } .chip3 { animation-delay: 2.6s; }
+      @media (prefers-reduced-motion: reduce) { * { animation: none !important; } .tag { opacity: 0; } .tag1 { opacity: 1; } }
+    </style>
+  </defs>
+
+  <rect width="960" height="320" rx="24" fill="url(#bg)"/>
+  <g opacity=".06" stroke="#e6edf0">
+    <path d="M0 80H960M0 160H960M0 240H960M240 0V320M480 0V320M720 0V320"/>
+  </g>
+
+  <!-- stopwatch -->
+  <circle class="glow" cx="190" cy="168" r="120" fill="url(#glow)"/>
+  <rect x="176" y="38" width="28" height="14" rx="4" fill="#3fb5ad"/>
+  <rect x="184" y="50" width="12" height="12" fill="#3fb5ad"/>
+  <circle cx="190" cy="168" r="96" fill="#16212a" stroke="#253642" stroke-width="2"/>
+  <!-- five stages, minutes 12 · 10 · 13 · 20 · 5 around the dial -->
+  <g transform="rotate(-90 190 168)">
+    <circle class="arc a1" cx="190" cy="168" r="80" stroke="#3fb5ad" pathLength="100" transform="rotate(0 190 168)"/>
+    <circle class="arc a2" cx="190" cy="168" r="80" stroke="#62c7c0" pathLength="100" transform="rotate(72 190 168)"/>
+    <circle class="arc a3" cx="190" cy="168" r="80" stroke="#e8b00c" pathLength="100" transform="rotate(132 190 168)"/>
+    <circle class="arc a4" cx="190" cy="168" r="80" stroke="#f2c84b" pathLength="100" transform="rotate(210 190 168)"/>
+    <circle class="arc a5" cx="190" cy="168" r="80" stroke="#8fd9d3" pathLength="100" transform="rotate(330 190 168)"/>
+  </g>
+  <line class="hand" x1="190" y1="168" x2="190" y2="104" stroke="#e6edf0" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="190" cy="168" r="7" fill="#e8b00c"/>
+  <text x="190" y="296" text-anchor="middle" class="m" font-size="16" fill="#9fb3bf">60:00 · 5 stages</text>
+
+  <!-- text -->
+  <g class="title"><text x="340" y="128" class="t" font-size="54" font-weight="800" fill="#e6edf0">Interview <tspan fill="#3fb5ad">Cockpit</tspan></text></g>
+  <g class="sub"><text x="342" y="166" class="t" font-size="20" fill="#9fb3bf">A fair 60-minute technical interview: timer, rubric, live score.</text></g>
+
+  <g class="m" font-size="18" fill="#e8b00c">
+    <text class="tag tag1" x="342" y="212">&gt; every candidate gets their own questions<tspan class="caret">▍</tspan></text>
+    <text class="tag tag2" x="342" y="212">&gt; scores add up to a clear pass / hold / no<tspan class="caret">▍</tspan></text>
+    <text class="tag tag3" x="342" y="212">&gt; panel disagreements flagged before you decide<tspan class="caret">▍</tspan></text>
+  </g>
+
+  <!-- floating chips -->
+  <g class="t" font-size="14" font-weight="600">
+    <g class="chip"><rect x="342" y="240" width="118" height="32" rx="16" fill="#1f2c36" stroke="#3fb5ad"/><text x="401" y="261" text-anchor="middle" fill="#3fb5ad">⏱ 5 stages</text></g>
+    <g class="chip chip2"><rect x="472" y="240" width="134" height="32" rx="16" fill="#1f2c36" stroke="#e8b00c"/><text x="539" y="261" text-anchor="middle" fill="#e8b00c">★ 1–5 rubric</text></g>
+    <g class="chip chip3"><rect x="618" y="240" width="160" height="32" rx="16" fill="#1f2c36" stroke="#8fd9d3"/><text x="698" y="261" text-anchor="middle" fill="#8fd9d3">📊 Excel mark sheet</text></g>
+  </g>
+</svg>

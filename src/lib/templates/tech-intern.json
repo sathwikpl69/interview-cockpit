@@ -1,0 +1,571 @@
+{
+  "name": "Sample – Tech Intern (demo)",
+  "role": "Tech Intern for engineering students in 7th or 8th semester, 6-month internship. Skills: JavaScript/React or Python, SQL, web development, AI coding tools, full stack + AI projects.",
+  "candidateKind": "student",
+  "summary": "A demo template with made-up questions, to show how the cockpit works. 60 minutes in 5 stages; each candidate gets their own questions and problem from the pools. Replace it with your own questions in Templates.",
+  "stages": [
+    {
+      "id": "intro",
+      "name": "Introduction & projects",
+      "minutes": 12,
+      "criteria": [
+        "A4",
+        "A5",
+        "B2",
+        "D1"
+      ],
+      "guide": [
+        "Introduction: background, strongest language, why this role (2–3 min).",
+        "Best project: use your GitHub note. Ask what they built themselves vs the team.",
+        "Ask how they used AI tools, and about a time AI gave them wrong code.",
+        "Pick 2–3 questions below. Each model answer shows what to listen for, other ways a good answer can sound, and what a weak answer sounds like."
+      ],
+      "questionsPerCandidate": 0
+    },
+    {
+      "id": "theory",
+      "name": "Fundamentals (JS / Python / web)",
+      "minutes": 10,
+      "criteria": [
+        "A1"
+      ],
+      "guide": [
+        "Below are 4 questions picked for THIS candidate – the next candidate gets different ones, so nobody can pass them on.",
+        "Let the candidate choose JavaScript or Python for the language questions.",
+        "Any wording is fine – score on the ideas, not the exact words. If a question is easier to read than to hear, paste it in the chat."
+      ],
+      "questionsPerCandidate": 4
+    },
+    {
+      "id": "coding",
+      "name": "Live coding – no AI (Google allowed)",
+      "minutes": 13,
+      "criteria": [
+        "A2",
+        "C2"
+      ],
+      "guide": [
+        "Below is THIS candidate's problem – the next candidate gets a different one.",
+        "At the start of this stage, press 'Download for candidate' and send them the file (this problem only, 13 minutes).",
+        "Google and docs are allowed; AI tools are not. Their editor's AI must be off.",
+        "Use the hints listed with the problem, in order, and count them. Any correct approach is fine – the solutions show the common ones.",
+        "A2: 5 = works with no hints, handles edge cases, can say O(n). 3 = works with 1–2 hints. 1 = no working approach even with hints."
+      ],
+      "questionsPerCandidate": 0
+    },
+    {
+      "id": "ai",
+      "name": "Build with AI tools",
+      "minutes": 20,
+      "criteria": [
+        "A5",
+        "B1",
+        "A3"
+      ],
+      "guide": [
+        "Below is THIS candidate's build task, with sample data. Press 'Download for candidate' and send them the file.",
+        "Ask them to share their screen the whole time.",
+        "Watch their prompts: clear and specific? Do they read the code the AI writes? Do they run and test it?",
+        "At 15 min, stop building. Ask them to explain one part of the code and one bug they hit."
+      ],
+      "questionsPerCandidate": 0
+    },
+    {
+      "id": "close",
+      "name": "Debugging, business & closing",
+      "minutes": 5,
+      "criteria": [
+        "A3",
+        "B1",
+        "B2"
+      ],
+      "guide": [
+        "Ask the 2 questions picked for this candidate below.",
+        "Ask: 'What questions do you have for us?' (a good sign of curiosity).",
+        "After they leave: score on your own before talking to your co-interviewer."
+      ],
+      "questionsPerCandidate": 2
+    }
+  ],
+  "criteria": [
+    {
+      "id": "A1",
+      "name": "Core fundamentals",
+      "group": "Technical",
+      "weight": 10,
+      "poor": "Cannot explain basics (e.g. what an API returns, what a JOIN does)",
+      "good": "Explains most basics correctly; gaps on deeper \"why\" questions",
+      "excellent": "Clear, correct answers with examples; connects concepts (e.g. how a form submit reaches the DB and back)"
+    },
+    {
+      "id": "A2",
+      "name": "Live coding",
+      "group": "Technical",
+      "weight": 15,
+      "poor": "Cannot reach a working approach even with hints",
+      "good": "Working solution with 1–2 hints; misses some edge cases",
+      "excellent": "Clean working solution without hints; handles edge cases; can state time complexity"
+    },
+    {
+      "id": "A3",
+      "name": "Debugging & troubleshooting",
+      "group": "Technical",
+      "weight": 5,
+      "poor": "Guesses randomly; cannot read an error message",
+      "good": "Reasonable steps when prompted",
+      "excellent": "Systematic: reproduce → isolate → fix → verify, without prompting"
+    },
+    {
+      "id": "A4",
+      "name": "Project depth & own contribution",
+      "group": "Technical",
+      "weight": 10,
+      "poor": "Cannot explain own project beyond the title; work looks copied",
+      "good": "Explains own part and stack; limited depth on design choices",
+      "excellent": "Owns a full stack project end to end; explains trade-offs and what they would change"
+    },
+    {
+      "id": "A5",
+      "name": "AI coding tools",
+      "group": "Technical",
+      "weight": 5,
+      "poor": "Never used, or pastes AI output without understanding",
+      "good": "Uses AI tools for small tasks; some checking of output",
+      "excellent": "Uses AI tools regularly in a real workflow; can show how they verify and fix AI-generated code"
+    },
+    {
+      "id": "B1",
+      "name": "User & problem thinking",
+      "group": "Business",
+      "weight": 10,
+      "poor": "Describes features only, no idea who uses it or why",
+      "good": "Can name the user and problem when asked",
+      "excellent": "Starts from the user problem; talks about impact and what users need"
+    },
+    {
+      "id": "B2",
+      "name": "Domain curiosity (fintech, OCR, our company)",
+      "group": "Business",
+      "weight": 10,
+      "poor": "No idea what our company does; no interest in the domain",
+      "good": "Knows roughly what our company does; general awareness of fintech or OCR",
+      "excellent": "Has researched our company; asks sharp questions; can suggest how tech (e.g. OCR, AI) helps a finance workflow"
+    },
+    {
+      "id": "C1",
+      "name": "Clarity of communication",
+      "group": "Communication & collaboration",
+      "weight": 15,
+      "poor": "Hard to follow; rambles or goes silent; bluffs",
+      "good": "Mostly clear; needs some prompting",
+      "excellent": "Clear, concise and structured; thinks aloud while coding; says \"I don’t know, but I would…\""
+    },
+    {
+      "id": "C2",
+      "name": "Collaboration & taking feedback",
+      "group": "Communication & collaboration",
+      "weight": 10,
+      "poor": "Ignores hints or gets defensive; no team examples",
+      "good": "Accepts hints and adjusts; some team examples",
+      "excellent": "Asks good clarifying questions upfront; builds on hints quickly; concrete examples of resolving team issues"
+    },
+    {
+      "id": "D1",
+      "name": "Learning ability & adaptability",
+      "group": "Learning",
+      "weight": 10,
+      "poor": "No evidence of learning beyond the syllabus",
+      "good": "Some self-learning (courses, tutorials)",
+      "excellent": "Learned a new stack quickly for a real project; clear motivation; shows ownership"
+    }
+  ],
+  "passRule": {
+    "minTotal": 70,
+    "minimums": [
+      {
+        "criterion": "A2",
+        "min": 3
+      }
+    ],
+    "averageMinimums": [
+      {
+        "label": "Communication",
+        "criteria": [
+          "C1",
+          "C2"
+        ],
+        "min": 3
+      }
+    ],
+    "noRatingOf1": true
+  },
+  "questions": [
+    {
+      "id": "s1",
+      "stage": "intro",
+      "criterion": "A4",
+      "question": "Tell me about a project you are proud of. Which part did you build yourself?",
+      "answer": "Listen for (any words are fine):\n• Says clearly what THEY built vs the team\n• Names the stack and why\n• Can explain how a request moves: page → API → database\n\nWeak answer:\n• Only lists features\n• Says 'we' for everything\n\nIf they get stuck, ask: Draw the parts of the app and how they talk to each other."
+    },
+    {
+      "id": "s2",
+      "stage": "intro",
+      "criterion": "A5",
+      "question": "How do you use AI coding tools? Tell me about a time one gave you wrong code.",
+      "answer": "Listen for (any words are fine):\n• A real, specific example\n• How they noticed the mistake (ran it, read it, tests)\n• What they changed in their prompt or code\n\nWeak answer:\n• 'AI is always right'\n• Never checks what the AI writes"
+    },
+    {
+      "id": "s3",
+      "stage": "theory",
+      "criterion": "A1",
+      "question": "JavaScript: what is the difference between == and ===?",
+      "answer": "Listen for (any words are fine):\n• === compares value AND type, == converts types first\n• '5' == 5 is true, '5' === 5 is false\n• Use === by default\n\nWeak answer:\n• 'They are the same'"
+    },
+    {
+      "id": "s4",
+      "stage": "theory",
+      "criterion": "A1",
+      "question": "JavaScript: what is a Promise, and why do we use async/await?",
+      "answer": "Listen for (any words are fine):\n• A value that arrives later (success or failure)\n• await pauses the function until it settles\n• Errors are caught with try/catch or .catch\n\nWeak answer:\n• Cannot say what happens while waiting"
+    },
+    {
+      "id": "s5",
+      "stage": "theory",
+      "criterion": "A1",
+      "question": "JavaScript: what is the difference between map and forEach?",
+      "answer": "Listen for (any words are fine):\n• map returns a new array of the results\n• forEach returns nothing, used for side effects\n\nWeak answer:\n• 'map changes the original array'"
+    },
+    {
+      "id": "s6",
+      "stage": "theory",
+      "criterion": "A1",
+      "question": "Python: what is the difference between a list and a tuple?",
+      "answer": "Listen for (any words are fine):\n• A list can change, a tuple cannot\n• Tuples can be dictionary keys\n• Use a tuple for a fixed group of values\n\nWeak answer:\n• 'A tuple is just a slower list'"
+    },
+    {
+      "id": "s7",
+      "stage": "theory",
+      "criterion": "A1",
+      "question": "Python: why is looking up a key in a dict fast?",
+      "answer": "Listen for (any words are fine):\n• It uses a hash table\n• Lookup is about O(1), a list search is O(n)\n\nWeak answer:\n• 'It loops through every key'"
+    },
+    {
+      "id": "s8",
+      "stage": "theory",
+      "criterion": "A1",
+      "question": "SQL: what does a JOIN do? When would you use a LEFT JOIN?",
+      "answer": "Listen for (any words are fine):\n• Combines rows from two tables on a matching column\n• LEFT JOIN keeps every row of the left table, even with no match\n\nWeak answer:\n• Cannot give an example"
+    },
+    {
+      "id": "s9",
+      "stage": "theory",
+      "criterion": "A1",
+      "question": "SQL: what is the difference between WHERE and HAVING?",
+      "answer": "Listen for (any words are fine):\n• WHERE filters rows before grouping\n• HAVING filters groups after GROUP BY\n\nWeak answer:\n• 'They are the same'"
+    },
+    {
+      "id": "s10",
+      "stage": "theory",
+      "criterion": "A1",
+      "question": "Web: what is the difference between a GET and a POST request?",
+      "answer": "Listen for (any words are fine):\n• GET reads data, POST sends data to create something\n• GET parameters are in the URL, POST data is in the body\n\nWeak answer:\n• 'POST is more secure, so always use it'"
+    },
+    {
+      "id": "s11",
+      "stage": "theory",
+      "criterion": "A1",
+      "question": "Web: what do the status codes 200, 404 and 500 mean?",
+      "answer": "Listen for (any words are fine):\n• 200 OK\n• 404 the thing was not found\n• 500 the server had an error\n\nWeak answer:\n• Mixes up client and server errors"
+    },
+    {
+      "id": "s12",
+      "stage": "theory",
+      "criterion": "A1",
+      "question": "Web: what is an API, and what is JSON?",
+      "answer": "Listen for (any words are fine):\n• An API is a set of URLs one program calls to talk to another\n• JSON is a text format for data: objects, arrays, strings, numbers\n\nWeak answer:\n• Cannot give an example of either"
+    },
+    {
+      "id": "s13",
+      "stage": "close",
+      "criterion": "A3",
+      "question": "A page you built shows a blank screen. How do you find out why?",
+      "answer": "Listen for (any words are fine):\n• Opens the browser console and reads the error\n• Checks the network tab for failed requests\n• Reproduces, isolates, fixes, then checks again\n\nWeak answer:\n• Changes random things until it works"
+    },
+    {
+      "id": "s14",
+      "stage": "close",
+      "criterion": "A3",
+      "question": "Users say an API has become slow. What do you check first?",
+      "answer": "Listen for (any words are fine):\n• Measures first: which request, how slow\n• Checks the database query (missing index, too many queries)\n• Looks at logs\n\nWeak answer:\n• 'Buy a bigger server'"
+    },
+    {
+      "id": "s15",
+      "stage": "close",
+      "criterion": "B1",
+      "question": "Who would use a small expense-tracking app, and what matters most to them?",
+      "answer": "Listen for (any words are fine):\n• Names a real user (a student, a small team)\n• Talks about what they need: speed, totals, no mistakes\n\nWeak answer:\n• Only lists features"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "c1",
+      "stage": "coding",
+      "kind": "coding",
+      "title": "Two numbers that add up to a target",
+      "minutes": 13,
+      "rules": "• Use JavaScript or Python.\n• Google and official docs are allowed.\n• AI tools (ChatGPT, Copilot, Claude, Cursor AI, Gemini…) are NOT allowed. Turn off your editor's AI.\n• Built-in functions are fine – write it the way you normally would.\n• Think aloud while you code.",
+      "brief": "Given an array of numbers and a target, return the positions of the two numbers that add up to the target, as [i, j] with i < j. If there is no such pair, return [].",
+      "data": "",
+      "examples": [
+        {
+          "input": "twoSum([2,7,11,15], 9)",
+          "output": "[0,1]"
+        },
+        {
+          "input": "twoSum([3,2,4], 6)",
+          "output": "[1,2]"
+        },
+        {
+          "input": "twoSum([1,2], 7)",
+          "output": "[]"
+        }
+      ],
+      "lookFor": [
+        "Strong (5): one pass with a map, O(n), handles 'no pair'.",
+        "OK (3): two nested loops that work, with a hint.",
+        "Weak (1): no working version."
+      ],
+      "hints": [
+        "What do you need to remember about the numbers you have already seen?",
+        "Could a dictionary / object help?"
+      ],
+      "followUps": [
+        "What is the time complexity?",
+        "What if the array is sorted?"
+      ],
+      "solutions": [
+        {
+          "approach": "1. Brute force – try every pair · O(n²)",
+          "explain": "",
+          "language": "JavaScript",
+          "code": "function twoSum(a, target) {\n  for (let i = 0; i < a.length; i++)\n    for (let j = i + 1; j < a.length; j++)\n      if (a[i] + a[j] === target) return [i, j];\n  return [];\n}"
+        },
+        {
+          "approach": "1. Brute force – try every pair · O(n²)",
+          "explain": "",
+          "language": "Python",
+          "code": "def two_sum(a, target):\n    for i in range(len(a)):\n        for j in range(i + 1, len(a)):\n            if a[i] + a[j] == target:\n                return [i, j]\n    return []"
+        },
+        {
+          "approach": "2. Better – remember what you have seen · O(n)",
+          "explain": "",
+          "language": "JavaScript",
+          "code": "function twoSum(a, target) {\n  const seen = new Map();\n  for (let j = 0; j < a.length; j++) {\n    if (seen.has(target - a[j])) return [seen.get(target - a[j]), j];\n    seen.set(a[j], j);\n  }\n  return [];\n}"
+        },
+        {
+          "approach": "2. Better – remember what you have seen · O(n)",
+          "explain": "",
+          "language": "Python",
+          "code": "def two_sum(a, target):\n    seen = {}\n    for j, x in enumerate(a):\n        if target - x in seen:\n            return [seen[target - x], j]\n        seen[x] = j\n    return []"
+        }
+      ]
+    },
+    {
+      "id": "c2",
+      "stage": "coding",
+      "kind": "coding",
+      "title": "First letter that does not repeat",
+      "minutes": 13,
+      "rules": "• Use JavaScript or Python.\n• Google and official docs are allowed.\n• AI tools (ChatGPT, Copilot, Claude, Cursor AI, Gemini…) are NOT allowed. Turn off your editor's AI.\n• Built-in functions are fine – write it the way you normally would.\n• Think aloud while you code.",
+      "brief": "Return the first character in a string that appears only once. If every character repeats, return an empty string.",
+      "data": "",
+      "examples": [
+        {
+          "input": "firstUnique(\"swiss\")",
+          "output": "\"w\""
+        },
+        {
+          "input": "firstUnique(\"level\")",
+          "output": "\"v\""
+        },
+        {
+          "input": "firstUnique(\"aabb\")",
+          "output": "\"\""
+        }
+      ],
+      "lookFor": [
+        "Strong (5): counts in one pass, then finds the first count of 1, O(n).",
+        "OK (3): nested loops that work.",
+        "Weak (1): returns the first letter with count 1 in the count table's order, not the string's."
+      ],
+      "hints": [
+        "How would you count how many times each letter appears?",
+        "After counting, which order do you check the letters in?"
+      ],
+      "followUps": [
+        "What is the time complexity?",
+        "Which inputs would you test?"
+      ],
+      "solutions": [
+        {
+          "approach": "1. Brute force – count each letter again · O(n²)",
+          "explain": "",
+          "language": "JavaScript",
+          "code": "function firstUnique(s) {\n  for (const c of s) {\n    let n = 0;\n    for (const d of s) if (d === c) n++;\n    if (n === 1) return c;\n  }\n  return \"\";\n}"
+        },
+        {
+          "approach": "1. Brute force – count each letter again · O(n²)",
+          "explain": "",
+          "language": "Python",
+          "code": "def first_unique(s):\n    for c in s:\n        if s.count(c) == 1:\n            return c\n    return \"\""
+        },
+        {
+          "approach": "2. Better – count once, then scan · O(n)",
+          "explain": "",
+          "language": "JavaScript",
+          "code": "function firstUnique(s) {\n  const count = {};\n  for (const c of s) count[c] = (count[c] || 0) + 1;\n  for (const c of s) if (count[c] === 1) return c;\n  return \"\";\n}"
+        },
+        {
+          "approach": "2. Better – count once, then scan · O(n)",
+          "explain": "",
+          "language": "Python",
+          "code": "from collections import Counter\n\ndef first_unique(s):\n    count = Counter(s)\n    for c in s:\n        if count[c] == 1:\n            return c\n    return \"\""
+        }
+      ]
+    },
+    {
+      "id": "c3",
+      "stage": "coding",
+      "kind": "coding",
+      "title": "Does the list have a duplicate?",
+      "minutes": 13,
+      "rules": "• Use JavaScript or Python.\n• Google and official docs are allowed.\n• AI tools (ChatGPT, Copilot, Claude, Cursor AI, Gemini…) are NOT allowed. Turn off your editor's AI.\n• Built-in functions are fine – write it the way you normally would.\n• Think aloud while you code.",
+      "brief": "Return true if any number appears more than once in the array, otherwise false.",
+      "data": "",
+      "examples": [
+        {
+          "input": "hasDuplicate([1,2,3,1])",
+          "output": "true"
+        },
+        {
+          "input": "hasDuplicate([1,2,3])",
+          "output": "false"
+        },
+        {
+          "input": "hasDuplicate([])",
+          "output": "false"
+        }
+      ],
+      "lookFor": [
+        "Strong (5): a set, O(n), handles empty input.",
+        "OK (3): nested loops or sort-then-compare, with a hint.",
+        "Weak (1): no working version."
+      ],
+      "hints": [
+        "What is the answer for an empty array?",
+        "Is there a structure that tells you quickly if you have seen a number?"
+      ],
+      "followUps": [
+        "What is the time complexity?",
+        "Can you do it with O(1) extra memory?"
+      ],
+      "solutions": [
+        {
+          "approach": "1. Brute force – compare every pair · O(n²)",
+          "explain": "",
+          "language": "JavaScript",
+          "code": "function hasDuplicate(a) {\n  for (let i = 0; i < a.length; i++)\n    for (let j = i + 1; j < a.length; j++)\n      if (a[i] === a[j]) return true;\n  return false;\n}"
+        },
+        {
+          "approach": "1. Brute force – compare every pair · O(n²)",
+          "explain": "",
+          "language": "Python",
+          "code": "def has_duplicate(a):\n    for i in range(len(a)):\n        for j in range(i + 1, len(a)):\n            if a[i] == a[j]:\n                return True\n    return False"
+        },
+        {
+          "approach": "2. Better – a set · O(n)",
+          "explain": "",
+          "language": "JavaScript",
+          "code": "function hasDuplicate(a) {\n  const seen = new Set();\n  for (const x of a) {\n    if (seen.has(x)) return true;\n    seen.add(x);\n  }\n  return false;\n}"
+        },
+        {
+          "approach": "2. Better – a set · O(n)",
+          "explain": "",
+          "language": "Python",
+          "code": "def has_duplicate(a):\n    seen = set()\n    for x in a:\n        if x in seen:\n            return True\n        seen.add(x)\n    return False"
+        }
+      ]
+    },
+    {
+      "id": "b1",
+      "stage": "ai",
+      "kind": "build",
+      "title": "Reading List",
+      "minutes": 20,
+      "rules": "• You MAY use any AI tool (Claude Code, Cursor, Copilot, ChatGPT…).\n• Share your screen the whole time.\n• About 15 minutes to build, then 5 minutes to show it and explain your code.\n• We look at how you work with AI, not only at the finished app.",
+      "brief": "What to build\nA small web app to keep a reading list.\n\nMust have\n1. A form to add a book: title and author.\n2. A list of all books, each showing Read or Not read.\n3. A \"Mark as read\" button on each unread book.\n4. How many books are still unread, shown above the list.\n\nNice to have\n• Refuse an empty title.\n• A filter: All / Unread / Read.\n\nStart by loading the sample data below. Any stack is fine.",
+      "data": "[\n  {\"title\":\"The Silent Harbour\",\"author\":\"R. Menon\",\"read\":false},\n  {\"title\":\"Paper Kites\",\"author\":\"A. Rao\",\"read\":true},\n  {\"title\":\"Ten Small Rivers\",\"author\":\"S. Iyer\",\"read\":false}\n]",
+      "examples": [],
+      "hints": [],
+      "lookFor": [
+        "Prompting: do they describe the whole task clearly?",
+        "Do they read and run the code the AI writes?",
+        "With the sample data the unread count must be 2.",
+        "A5 = 5: clear prompts, tests each change, fixes the AI's mistakes."
+      ],
+      "followUps": [
+        "Show me where a new book is saved.",
+        "What happens if I send an empty title straight to your API?"
+      ],
+      "solutions": [
+        {
+          "approach": "1. Working code",
+          "explain": "A small server with Node's built-in http module, data kept in memory.",
+          "language": "JavaScript – server.js",
+          "code": "const http = require(\"node:http\");\nlet books = [{ id: 1, title: \"The Silent Harbour\", author: \"R. Menon\", read: false }];\nlet nextId = 2;\nconst send = (res, code, body) => { res.writeHead(code, { \"Content-Type\": \"application/json\" }); res.end(JSON.stringify(body)); };\nhttp.createServer((req, res) => {\n  if (req.method === \"GET\" && req.url === \"/api/books\") return send(res, 200, { books, unread: books.filter((b) => !b.read).length });\n  if (req.method === \"POST\" && req.url === \"/api/books\") {\n    let raw = \"\";\n    req.on(\"data\", (c) => (raw += c));\n    req.on(\"end\", () => {\n      const { title, author } = JSON.parse(raw || \"{}\");\n      if (!title || !title.trim()) return send(res, 400, { error: \"Title is required\" });\n      const book = { id: nextId++, title: title.trim(), author: (author || \"\").trim(), read: false };\n      books.push(book);\n      send(res, 201, book);\n    });\n    return;\n  }\n  const m = req.url.match(/^\\/api\\/books\\/(\\d+)\\/read$/);\n  if (req.method === \"POST\" && m) {\n    const book = books.find((b) => b.id === Number(m[1]));\n    if (!book) return send(res, 404, { error: \"Not found\" });\n    book.read = true;\n    return send(res, 200, book);\n  }\n  send(res, 404, { error: \"Not found\" });\n}).listen(4000);"
+        },
+        {
+          "approach": "1. Working code",
+          "explain": "The same API with Flask, data kept in memory.",
+          "language": "Python – app.py",
+          "code": "from flask import Flask, jsonify, request\n\napp = Flask(__name__)\nbooks = [{\"id\": 1, \"title\": \"The Silent Harbour\", \"author\": \"R. Menon\", \"read\": False}]\n\n@app.get(\"/api/books\")\ndef list_books():\n    return jsonify(books=books, unread=sum(not b[\"read\"] for b in books))\n\n@app.post(\"/api/books\")\ndef add_book():\n    data = request.get_json(silent=True) or {}\n    title = (data.get(\"title\") or \"\").strip()\n    if not title:\n        return jsonify(error=\"Title is required\"), 400\n    book = {\"id\": max((b[\"id\"] for b in books), default=0) + 1, \"title\": title, \"author\": (data.get(\"author\") or \"\").strip(), \"read\": False}\n    books.append(book)\n    return jsonify(book), 201\n\n@app.post(\"/api/books/<int:book_id>/read\")\ndef mark_read(book_id):\n    for b in books:\n        if b[\"id\"] == book_id:\n            b[\"read\"] = True\n            return jsonify(b)\n    return jsonify(error=\"Not found\"), 404\n\nif __name__ == \"__main__\":\n    app.run(port=4000)"
+        }
+      ]
+    },
+    {
+      "id": "b2",
+      "stage": "ai",
+      "kind": "build",
+      "title": "Team Lunch Expenses",
+      "minutes": 20,
+      "rules": "• You MAY use any AI tool (Claude Code, Cursor, Copilot, ChatGPT…).\n• Share your screen the whole time.\n• About 15 minutes to build, then 5 minutes to show it and explain your code.\n• We look at how you work with AI, not only at the finished app.",
+      "brief": "What to build\nA small web app where a team records who paid for lunch.\n\nMust have\n1. A form to add an expense: who paid, amount (₹) and a note.\n2. A list of all expenses, newest first.\n3. The total each person has paid, shown above the list.\n\nNice to have\n• Refuse an amount of 0 or less.\n• A delete button on each expense.\n\nStart by loading the sample data below. Any stack is fine.",
+      "data": "[\n  {\"person\":\"Asha\",\"amount\":640,\"note\":\"Dosa day\"},\n  {\"person\":\"Ravi\",\"amount\":1200,\"note\":\"Pizza\"},\n  {\"person\":\"Asha\",\"amount\":360,\"note\":\"Juice\"}\n]",
+      "examples": [],
+      "hints": [],
+      "lookFor": [
+        "Do they store the amount as a number, not text?",
+        "With the sample data Asha's total must be ₹1,000 and Ravi's ₹1,200.",
+        "Do they test the totals after adding an expense?"
+      ],
+      "followUps": [
+        "Where are the totals worked out, and why there?",
+        "What happens if I send amount = -50?"
+      ],
+      "solutions": [
+        {
+          "approach": "1. Working code",
+          "explain": "A small server with Node's built-in http module, data kept in memory.",
+          "language": "JavaScript – server.js",
+          "code": "const http = require(\"node:http\");\nconst expenses = [];\nconst send = (res, code, body) => { res.writeHead(code, { \"Content-Type\": \"application/json\" }); res.end(JSON.stringify(body)); };\nconst totals = () => expenses.reduce((t, e) => ({ ...t, [e.person]: (t[e.person] || 0) + e.amount }), {});\nhttp.createServer((req, res) => {\n  if (req.method === \"GET\" && req.url === \"/api/expenses\") return send(res, 200, { expenses: [...expenses].reverse(), totals: totals() });\n  if (req.method === \"POST\" && req.url === \"/api/expenses\") {\n    let raw = \"\";\n    req.on(\"data\", (c) => (raw += c));\n    req.on(\"end\", () => {\n      const { person, amount, note } = JSON.parse(raw || \"{}\");\n      const value = Number(amount);\n      if (!person || !(value > 0)) return send(res, 400, { error: \"Person and a positive amount are required\" });\n      const e = { id: expenses.length + 1, person: person.trim(), amount: value, note: note || \"\" };\n      expenses.push(e);\n      send(res, 201, e);\n    });\n    return;\n  }\n  send(res, 404, { error: \"Not found\" });\n}).listen(4000);"
+        },
+        {
+          "approach": "1. Working code",
+          "explain": "The same API with Flask, data kept in memory.",
+          "language": "Python – app.py",
+          "code": "from flask import Flask, jsonify, request\n\napp = Flask(__name__)\nexpenses = []\n\n@app.get(\"/api/expenses\")\ndef list_expenses():\n    totals = {}\n    for e in expenses:\n        totals[e[\"person\"]] = totals.get(e[\"person\"], 0) + e[\"amount\"]\n    return jsonify(expenses=expenses[::-1], totals=totals)\n\n@app.post(\"/api/expenses\")\ndef add_expense():\n    data = request.get_json(silent=True) or {}\n    person = (data.get(\"person\") or \"\").strip()\n    try:\n        amount = float(data.get(\"amount\"))\n    except (TypeError, ValueError):\n        amount = 0\n    if not person or amount <= 0:\n        return jsonify(error=\"Person and a positive amount are required\"), 400\n    e = {\"id\": len(expenses) + 1, \"person\": person, \"amount\": amount, \"note\": data.get(\"note\") or \"\"}\n    expenses.append(e)\n    return jsonify(e), 201\n\nif __name__ == \"__main__\":\n    app.run(port=4000)"
+        }
+      ]
+    }
+  ]
+}
