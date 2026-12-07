@@ -46,6 +46,8 @@ export const taskSchema = z.object({
   followUps: z.array(z.string()).default([]), // interviewer only
   // interviewer only; one entry per approach and language, e.g. approach "1. Brute force – O(n²)" in Python and in JavaScript
   solutions: z.array(z.object({ language: z.string(), code: z.string(), approach: z.string().default(""), explain: z.string().default("") })).default([]),
+  // interviewer only; a static HTML page showing what a finished build looks like (rendered sandboxed, no scripts)
+  preview: z.string().default(""),
 });
 
 export const templateSchema = z

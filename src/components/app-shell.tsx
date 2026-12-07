@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { supabase } from "@/lib/db";
 import { cn } from "@/lib/utils";
 import { useMe, useMode } from "./auth-gate";
@@ -23,6 +23,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const me = useMe();
   const { mode, setMode } = useMode();
+  const router = useRouter();
+  // Switching to Interviewer on an admin-only page (Audit, Team, someone else's profile) would leave that page showing.
+  const switchTo = (m: keyof typeof NAV) => {
+    setMode(m);
+    if (!NAV[m].some((n) => n.match(path)) && !path.startsWith("/interviews") && decodeURIComponent(path) !== `/people/${me.email}`) router.push("/");
+  };
   useTrackPages();
   return (
     <div className="flex min-h-full flex-1 flex-col">
@@ -42,7 +48,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             {me.is_admin && me.is_interviewer && (
               <div role="group" aria-label="View" className="flex rounded-md border p-0.5">
                 {(["interviewer", "admin"] as const).map((m) => (
-                  <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}
+                  <button key={m} type="button" aria-pressed={mode === m} onClick={() => switchTo(m)}
                     className={cn("rounded px-2.5 py-1 text-sm", mode === m ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}>
                     {m === "interviewer" ? "Interviewer" : "Admin"}
                   </button>
@@ -51,7 +57,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             )}
             <ThemeToggle />
             <Link href={profileHref(me.email)} title={`${me.email} – my profile`} className="text-muted-foreground hover:text-foreground hover:underline underline-offset-4">{me.display_name}</Link>
-            <button type="button" className="text-muted-foreground underline-offset-4 hover:underline" onClick={() => supabase.auth.signOut()}>Sign out</button>
+            <button type="button" className="whitespace-nowrap text-muted-foreground underline-offset-4 hover:underline" onClick={() => supabase.auth.signOut()}>Sign out</button>
           </div>
         </div>
       </header>

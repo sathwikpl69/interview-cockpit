@@ -16,6 +16,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { download, LoadState } from "@/components/bits";
 import { BackButton, Person } from "@/components/person";
 import { RichText } from "@/components/rich-text";
+import { TaskCard } from "@/components/task-card";
 import { cn } from "@/lib/utils";
 
 export default function InterviewPage() {
@@ -172,7 +173,7 @@ function TimeRibbon({ t, timer, onStart, begun }: { t: Template; timer: ReturnTy
       <ol className="mt-4 flex gap-1" aria-label="Interview stages">
         {t.stages.map((s, i) => (
           <li key={s.id} style={{ flexGrow: s.minutes }} className="min-w-0 basis-0">
-            <button onClick={() => timer.goTo(i)} aria-current={i === timer.stage ? "step" : undefined}
+            <button onClick={() => timer.goTo(i)} title={`${i + 1}. ${s.name} · ${s.minutes} min`} aria-current={i === timer.stage ? "step" : undefined}
               className={cn("relative block w-full overflow-hidden rounded-md px-2 py-1.5 text-left text-xs transition-colors",
                 i < timer.stage ? "bg-accent text-accent-foreground" : i === timer.stage ? "bg-now text-now-foreground font-semibold" : "bg-muted text-muted-foreground hover:bg-secondary")}>
               {i === timer.stage && <span className="absolute inset-y-0 left-0 bg-black/10" style={{ width: `${pct}%` }} aria-hidden />}
@@ -220,59 +221,6 @@ function StageContent({ t, stageId, picks, onDownload }: { t: Template; stageId:
         </section>
       )}
     </div>
-  );
-}
-
-function TaskCard({ task, minutes, onDownload }: { task: Task; minutes: number; onDownload: () => void }) {
-  const [show, setShow] = useState(false);
-  // Group solutions by approach: "1. Brute force" with its Python and JavaScript side by side.
-  const approaches = [...new Set(task.solutions.map((s) => s.approach))];
-  const list = (title: string, items: string[], ordered = false) => items.length > 0 && (
-    <div><h4 className="text-sm font-medium">{title}</h4>
-      {ordered ? <ol className="mt-1 list-decimal space-y-1 pl-5 text-sm">{items.map((x, i) => <li key={i}>{x}</li>)}</ol>
-        : <ul className="mt-1 list-disc space-y-1 pl-5 text-sm">{items.map((x, i) => <li key={i}>{x}</li>)}</ul>}</div>
-  );
-  return (
-    <section className="rounded-lg border bg-card">
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b p-4">
-        <div>
-          <h3 className="font-semibold">{task.title}</h3>
-          <p className="text-sm text-muted-foreground">{task.kind === "coding" ? "Live coding – Google allowed, no AI" : "Build task – AI tools allowed"} · {minutes} min · picked for this candidate (the next candidate gets a different one)</p>
-        </div>
-        <Button size="sm" variant="outline" onClick={onDownload} title="This task as a file, with the time for this stage – send it to the candidate">Download for candidate (.md)</Button>
-      </div>
-      <div className="space-y-4 p-4">
-        {task.rules && <RichText text={task.rules} className="text-sm text-muted-foreground" />}
-        <RichText text={task.brief} className="text-[15px]" />
-        {task.examples.length > 0 && (
-          <pre className="overflow-x-auto rounded-md bg-muted p-3 font-mono text-[13px]">{task.examples.map((e) => `${e.input}  →  ${e.output}`).join("\n")}</pre>
-        )}
-        {task.data && <div><h4 className="text-sm font-medium">Sample data (also in the file)</h4><pre className="mt-1 max-h-64 overflow-auto rounded-md bg-muted p-3 font-mono text-[13px]">{task.data}</pre></div>}
-        {list("Look for", task.lookFor)}
-        {list("Hints, in this order (count them)", task.hints, true)}
-        {list("Ask afterwards", task.followUps)}
-        {task.solutions.length > 0 && (
-          <div>
-            <Button size="sm" variant="ghost" className="px-0 text-primary" onClick={() => setShow((s) => !s)} aria-expanded={show}>{show ? "Hide solutions" : `Show solutions (${approaches.length} ${approaches.length === 1 ? "way" : "ways"})`}</Button>
-            {show && approaches.map((a) => (
-              <div key={a} className="mt-3 rounded-md border p-3">
-                {a && <h4 className="font-medium">{a}</h4>}
-                {task.solutions.find((s) => s.approach === a)?.explain && <RichText text={task.solutions.find((s) => s.approach === a)!.explain} className="mt-1 text-sm text-muted-foreground" />}
-                <div className="mt-2 grid gap-3 [&>*]:min-w-0">
-                  {task.solutions.filter((s) => s.approach === a).map((s) => (
-                    <div key={s.language}>
-                      <div className="text-xs font-medium text-muted-foreground">{s.language}</div>
-                      {s.language === "Plan" ? <RichText text={s.code} className="mt-1 rounded-md border bg-muted/40 p-4 text-[15px]" />
-                        : <pre className="mt-1 overflow-x-auto rounded-md bg-foreground p-3 font-mono text-[13px] leading-relaxed text-background">{s.code}</pre>}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-    </section>
   );
 }
 

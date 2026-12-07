@@ -11,6 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageHeader, download, LoadState } from "@/components/bits";
 import { BackButton } from "@/components/person";
 import { RichText } from "@/components/rich-text";
+import { TaskCard } from "@/components/task-card";
 import { TemplateForm } from "@/components/template-form";
 
 export default function TemplatePage() {
@@ -148,7 +149,12 @@ function Preview({ t }: { t: Template }) {
             <div key={s.id} className="mb-4">
               <h3 className="mb-1 text-sm font-medium text-muted-foreground">{s.name}</h3>
               <ul className="space-y-1.5">
-                {ks.map((k) => <li key={k.id} className="rounded-md border bg-card px-3 py-2"><span className="font-medium">{k.title}</span> <span className="text-sm text-muted-foreground">· {k.kind === "coding" ? "coding, no AI" : "build, AI allowed"} · {k.solutions.length} solution(s)</span></li>)}
+                {ks.map((k) => (
+                  <li key={k.id} className="rounded-md border bg-card px-3 py-2">
+                    <details><summary className="cursor-pointer"><span className="font-medium">{k.title}</span> <span className="text-sm text-muted-foreground">· {k.kind === "coding" ? "coding, no AI" : "build, AI allowed"} · {new Set(k.solutions.map((x) => x.approach)).size} way(s) to solve{k.preview ? " · with preview" : ""}</span></summary>
+                      <div className="mt-2"><TaskCard task={k} minutes={k.minutes} note="" /></div></details>
+                  </li>
+                ))}
                 {qs.map((q) => (
                   <li key={q.id} className="rounded-md border bg-card px-3 py-2">
                     <details><summary className="cursor-pointer"><span className="mr-2 text-xs font-medium">{q.criterion}</span>{q.question}</summary>

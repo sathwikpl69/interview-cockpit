@@ -100,7 +100,7 @@ export default function RoundPage() {
   return (
     <div>
       <BackButton fallback="/rounds" />
-      <PageHeader title={round.data.name} sub={`${t.name} · ${data.data?.cands.length ?? 0} candidates · ${doneCount} interviews scored`}>
+      <PageHeader title={round.data.name} sub={`${t.name} · ${data.data?.cands.length ?? 0} candidate${data.data?.cands.length === 1 ? "" : "s"} · ${doneCount} interview${doneCount === 1 ? "" : "s"} scored`}>
         <input ref={fileRef} type="file" accept=".xlsx,.csv" hidden onChange={(e) => e.target.files?.[0] && onFile(e.target.files[0])} />
         <Button variant="outline" onClick={() => fileRef.current?.click()}>Import from Excel</Button>
         <Button variant="outline" onClick={() => setAdding(true)}>Add candidate</Button>
@@ -148,7 +148,7 @@ export default function RoundPage() {
                 <tr key={c.id} className="border-b last:border-0 hover:bg-muted/40">
                   <td className="px-3 py-2 tabular-nums text-muted-foreground">{c.number}</td>
                   <td className="px-3 py-2">
-                    <button className="font-medium hover:underline" onClick={() => setEditing(c)}>{c.name}</button>
+                    <button className="text-left font-medium hover:underline" onClick={() => setEditing(c)}>{c.name}</button>
                     {c.fields.github && <a className="ml-2 text-xs text-primary underline" href={c.fields.github} target="_blank" rel="noreferrer">GitHub</a>}
                   </td>
                   <td className="px-3 py-2 text-muted-foreground">
@@ -173,6 +173,7 @@ export default function RoundPage() {
                   </td>
                 </tr>
               ))}
+              {rows.length === 0 && <tr><td colSpan={7} className="px-3 py-6 text-center text-muted-foreground">No candidates match &ldquo;{query}&rdquo;.</td></tr>}
             </tbody>
           </table>
         </div>

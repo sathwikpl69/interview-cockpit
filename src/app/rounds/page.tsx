@@ -53,7 +53,7 @@ export default function RoundsPage() {
                   <div className="text-sm text-muted-foreground">{r.template_snapshot.name} · {totalMinutes(r.template_snapshot)} min</div>
                 </div>
                 <span className="text-right text-sm text-muted-foreground">
-                  {stats.data?.get(r.id) && <span className="block text-foreground">{stats.data.get(r.id)!.candidates} candidates · {stats.data.get(r.id)!.done} scored · <span className="text-pass">{stats.data.get(r.id)!.proceed} proceeding</span></span>}
+                  {stats.data?.get(r.id) && <span className="block text-foreground">{stats.data.get(r.id)!.candidates} candidate{stats.data.get(r.id)!.candidates === 1 ? "" : "s"} · {stats.data.get(r.id)!.done} scored · <span className="text-pass">{stats.data.get(r.id)!.proceed} proceeding</span></span>}
                   {new Date(r.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
                 </span>
               </Link>

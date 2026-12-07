@@ -33,14 +33,19 @@ ${JSON.stringify(techIntern)}`;
 }
 
 async function callGemini(text: string): Promise<unknown> {
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
+  const send = () => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY! },
     body: JSON.stringify({ contents: [{ parts: [{ text }] }], generationConfig: { responseMimeType: "application/json", temperature: 0.4 } }),
   });
+  let res = await send();
+  // 503 = Google's model is briefly overloaded; one retry after a short wait usually gets through.
+  if (res.status === 503) { await new Promise((r) => setTimeout(r, 4000)); res = await send(); }
   if (!res.ok) {
     const body = await res.text();
-    throw new Error(res.status === 429 ? "Gemini's free limit is used up for now. Try again later, or build the template by hand." : `Gemini error ${res.status}: ${body.slice(0, 300)}`);
+    throw new Error(res.status === 429 ? "Gemini's free limit is used up for now. Try again later, or build the template by hand."
+      : res.status === 503 ? "Google's AI is busy right now (too many requests worldwide). Try again in a few minutes, or build the template by hand."
+      : `Gemini error ${res.status}: ${body.slice(0, 300)}`);
   }
   const json = await res.json();
   const out = json?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? "").join("") ?? "";

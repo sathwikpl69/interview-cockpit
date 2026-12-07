@@ -21,6 +21,13 @@ describe("buildOverview", () => {
     expect(o.live[0]).toMatchObject({ candidate: "Asha", round: "Round 1", stage: t.stages[2].name, minutesIn: 25, rated: 2, criteria: t.criteria.length });
   });
 
+  it("moves an interview with no change for 3+ hours from live to unfinished", () => {
+    const o = buildOverview([round], [cand("c1", "Asha")], [iv({ status: "in_progress", started_at: "2026-12-03T09:00:00Z", updated_at: "2026-12-03T09:20:00Z" })], now);
+    expect(o.live).toHaveLength(0);
+    expect(o.unfinished).toHaveLength(1);
+    expect(o.unfinished[0]).toMatchObject({ candidate: "Asha", round: "Round 1" });
+  });
+
   it("does not list not-started or finished interviews as live", () => {
     const o = buildOverview([round], [cand("c1", "Asha")], [iv({ status: "not_started" }), iv({ status: "done", interviewer_email: "b@example.test", ratings: all(4) })], now);
     expect(o.live).toHaveLength(0);

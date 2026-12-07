@@ -29,6 +29,16 @@ export type InterviewRow = {
 export type TeamMember = { email: string; display_name: string; is_admin: boolean; is_interviewer: boolean };
 export type AuditRow = { id: number; at: string; actor: string; action: "insert" | "update" | "delete"; table_name: string; row_id: string | null; round_id: string | null; details: Record<string, unknown> };
 
+/** Sign-in screen with the email filled in. Uses the current origin, so local and live each link to themselves. */
+export const inviteLink = (email: string, origin = typeof window === "undefined" ? "" : window.location.origin) =>
+  `${origin}/?invite=${encodeURIComponent(email.toLowerCase().trim())}`;
+
+/** Email from an invite link (?invite=...), or "" if none or not an email. */
+export const invitedEmail = (search: string) => {
+  const e = (new URLSearchParams(search).get("invite") ?? "").trim().toLowerCase();
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) ? e : "";
+};
+
 function must<T>(r: { data: T | null; error: { message: string } | null }): T {
   if (r.error) throw new Error(r.error.message);
   return r.data as T;
@@ -48,6 +58,15 @@ export const db = {
   },
   team: async () => must(await supabase.from("allowed_users").select("*").order("display_name")) as TeamMember[],
   addMember: async (m: TeamMember) => must(await supabase.from("allowed_users").insert({ ...m, email: m.email.toLowerCase().trim() })),
+  /**
+   * Emails a team member a sign-in code plus a link that opens the sign-in screen with their email filled in
+   * (the email template uses {{ .RedirectTo }}). Sending only – the admin's own session is not touched.
+   */
+  invite: async (email: string) => {
+    const e = email.toLowerCase().trim();
+    const { error } = await supabase.auth.signInWithOtp({ email: e, options: { shouldCreateUser: true, emailRedirectTo: inviteLink(e) } });
+    if (error) throw new Error(error.message);
+  },
   // The database refuses changes to your own row (so the team always keeps an admin); "0 rows" means refused.
   updateMember: async (email: string, patch: Partial<Pick<TeamMember, "is_admin" | "is_interviewer" | "display_name">>) => {
     const rows = must(await supabase.from("allowed_users").update(patch).eq("email", email).select()) as TeamMember[];

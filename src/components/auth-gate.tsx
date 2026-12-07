@@ -1,7 +1,7 @@
 "use client";
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
-import { db, supabase, type TeamMember } from "@/lib/db";
+import { db, invitedEmail, supabase, type TeamMember } from "@/lib/db";
 import { AppShell } from "./app-shell";
 import { Loader } from "./bits";
 import { Button } from "./ui/button";
@@ -99,7 +99,9 @@ function Centered({ children }: { children: React.ReactNode }) {
 }
 
 function SignIn() {
-  const [email, setEmail] = useState("");
+  // An invite email links here with ?invite=<email>; fill it in so they only press Send code.
+  // SignIn only renders after the browser has checked the session, so window is always there.
+  const [email, setEmail] = useState(() => (typeof window === "undefined" ? "" : invitedEmail(window.location.search)));
   const [code, setCode] = useState("");
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);

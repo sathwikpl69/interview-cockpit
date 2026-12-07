@@ -11,7 +11,11 @@ export function buildOverview(rounds: RoundRow[], cands: CandidateRow[], ivs: In
   const known = ivs.filter((i) => { const c = candById.get(i.candidate_id); return c && roundById.has(c.round_id); });
   const ctx = (i: InterviewRow) => { const c = candById.get(i.candidate_id)!; return { c, r: roundById.get(c.round_id)! }; };
 
-  const live = known.filter((i) => i.status === "in_progress").map((i) => {
+  // An interview lasts about an hour; one with no change for 3 hours was left open, not running.
+  const stale = (i: InterviewRow) => now.getTime() - new Date(i.updated_at).getTime() > 3 * 3600_000;
+  const open = known.filter((i) => i.status === "in_progress");
+  const unfinished = open.filter(stale).map((i) => { const { c, r } = ctx(i); return { id: i.id, candidate: c.name, round: r.name, interviewer: i.interviewer_name, interviewerEmail: i.interviewer_email, updatedAt: i.updated_at }; });
+  const live = open.filter((i) => !stale(i)).map((i) => {
     const { c, r } = ctx(i), t = r.template_snapshot;
     return {
       id: i.id, candidate: c.name, round: r.name, interviewer: i.interviewer_name, interviewerEmail: i.interviewer_email,
@@ -47,5 +51,5 @@ export function buildOverview(rounds: RoundRow[], cands: CandidateRow[], ivs: In
       return { id: i.id, candidate: c.name, round: r.name, interviewer: i.interviewer_name, interviewerEmail: i.interviewer_email, finishedAt: i.finished_at!, total: s.total, label: s.label, proceed: s.proceed };
     });
 
-  return { live, rounds: roundStats, discuss, latest };
+  return { live, unfinished, rounds: roundStats, discuss, latest };
 }

@@ -44,6 +44,11 @@ export default function TeamPage() {
                   ))}
                   <td className="px-3 py-2.5 text-right">
                     {!self && (
+                      <Button size="sm" variant="ghost" onClick={async () => {
+                        try { await db.invite(m.email); toast.success(`Invite sent to ${m.email}.`); } catch (e) { toast.error((e as Error).message); }
+                      }}>Send invite</Button>
+                    )}
+                    {!self && (
                       <Button size="sm" variant="ghost" className="text-destructive" onClick={async () => {
                         if (!confirm(`Remove ${m.display_name}? They will not be able to sign in. Their past scores stay.`)) return;
                         try { await db.removeMember(m.email); team.reload(); toast.success(`${m.display_name} removed.`); } catch (e) { toast.error((e as Error).message); }
@@ -66,8 +71,11 @@ export default function TeamPage() {
         if (!m.display_name) { toast.error("Type a name."); return; }
         if (!m.is_admin && !m.is_interviewer) { toast.error("Tick Interviewer, Admin or both."); return; }
         if (team.data?.some((t) => t.email === m.email)) { toast.error("This email is already on the team."); return; }
-        try { await db.addMember(m); form.reset(); team.reload(); toast.success(`${m.display_name} added. They can sign in with their email now.`); }
-        catch (err) { toast.error((err as Error).message); }
+        try { await db.addMember(m); form.reset(); team.reload(); }
+        catch (err) { toast.error((err as Error).message); return; }
+        // Added either way; the invite email is a convenience, so a failed send says so and offers Send invite again.
+        try { await db.invite(m.email); toast.success(`${m.display_name} added and invited. The email has a sign-in code and a link that opens Interview Cockpit with their email filled in.`); }
+        catch (err) { toast.error(`${m.display_name} was added, but the invite email failed: ${(err as Error).message}. Use Send invite to try again.`); }
       }}>
         <div className="space-y-1.5"><Label htmlFor="t-name">Name</Label><Input id="t-name" name="name" required placeholder="e.g. Asha Rao" /></div>
         <div className="space-y-1.5"><Label htmlFor="t-email">Email</Label><Input id="t-email" name="email" type="email" required /></div>

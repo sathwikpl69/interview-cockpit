@@ -72,7 +72,7 @@ export function TemplateForm({ t, onChange }: Props) {
         ))}
         <Button size="sm" variant="outline" onClick={() => edit((d) => {
           const stage = t.stages.find((s) => t.tasks.some((x) => x.stage === s.id)) ?? t.stages[0];
-          d.tasks.push({ id: newId("p", t.tasks.map((x) => x.id)), stage: stage.id, kind: "coding", title: "New task", minutes: stage.minutes, rules: "", brief: "Describe the task.", data: "", examples: [], lookFor: [], hints: [], followUps: [], solutions: [] });
+          d.tasks.push({ id: newId("p", t.tasks.map((x) => x.id)), stage: stage.id, kind: "coding", title: "New task", minutes: stage.minutes, rules: "", brief: "Describe the task.", data: "", examples: [], lookFor: [], hints: [], followUps: [], solutions: [], preview: "" });
         })}>Add a task</Button>
       </Section>
 
@@ -157,6 +157,9 @@ function TaskEditor({ k, t, onChange, onDelete }: { k: Task; t: Template; onChan
         ))}
         <Button size="sm" variant="outline" onClick={() => set({ solutions: [...k.solutions, { approach: "", language: "Python", explain: "", code: "" }] })}>Add a solution</Button>
       </div>
+      <Field label="Preview of a finished app – HTML page, interviewer only (optional)">
+        <Textarea rows={5} spellCheck={false} className="font-mono text-[13px]" placeholder="<!doctype html>…" value={k.preview} onChange={(e) => set({ preview: e.target.value })} />
+      </Field>
     </Card>
   );
 }

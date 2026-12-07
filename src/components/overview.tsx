@@ -46,6 +46,14 @@ export function Overview() {
             ))}
           </ul>
         )}
+        {o.unfinished.length > 0 && (
+          <div className="mt-3 text-sm text-muted-foreground">
+            <span className="font-medium text-foreground">Started but not finished</span> (no change for 3+ hours):{" "}
+            {o.unfinished.map((u, n) => (
+              <span key={u.id}>{n > 0 && " · "}<Link className="underline hover:text-foreground" href={`/interviews/${u.id}`}>{u.candidate}</Link> ({u.interviewer}, {u.round})</span>
+            ))}
+          </div>
+        )}
       </section>
 
       <div className="grid gap-8 lg:grid-cols-2 [&>*]:min-w-0">
