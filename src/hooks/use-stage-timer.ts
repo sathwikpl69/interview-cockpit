@@ -2,8 +2,18 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 // Timer state lives in localStorage per interview, so a page refresh never loses time.
-type T = { stage: number; stageMs: number; totalMs: number; runningSince: number | null; beeped: number[] };
+// spent: time already used per stage, so going back to a stage shows the minutes it really has left.
+type T = { stage: number; stageMs: number; totalMs: number; runningSince: number | null; beeped: number[]; spent?: Record<number, number> };
 const fresh = (stage = 0): T => ({ stage, stageMs: 0, totalMs: 0, runningSince: null, beeped: [] });
+
+const bank = (x: T, now: number): T => { const l = x.runningSince ? now - x.runningSince : 0; return { ...x, stageMs: x.stageMs + l, totalMs: x.totalMs + l, runningSince: x.runningSince ? now : null }; };
+
+/** Stops the clock and moves to stage i, keeping the time each stage has used (pure, so it is tested). */
+export function moveStage(x: T, i: number, now: number): T {
+  const b = bank(x, now);
+  const spent = { ...b.spent, [b.stage]: b.stageMs };
+  return { ...b, spent, stage: i, stageMs: spent[i] ?? 0, runningSince: null };
+}
 
 function beep() {
   try {
@@ -40,16 +50,14 @@ export function useStageTimer(key: string, stageMinutes: number[], initialStage 
   const stageLeft = stageMinutes[s.stage] * 60000 - (s.stageMs + live);
   const totalLeft = stageMinutes.reduce((a, b) => a + b, 0) * 60000 - (s.totalMs + live);
 
-  const bank = (x: T): T => { const l = x.runningSince ? Date.now() - x.runningSince : 0; return { ...x, stageMs: x.stageMs + l, totalMs: x.totalMs + l, runningSince: x.runningSince ? Date.now() : null }; };
-
   return {
     stage: s.stage, running: !!s.runningSince, started: s.totalMs > 0 || !!s.runningSince, stageLeft, totalLeft,
     stageElapsed: s.stageMs + live,
     start: () => put({ ...s, runningSince: Date.now() }),
-    pause: () => put({ ...bank(s), runningSince: null }),
+    pause: () => put({ ...bank(s, Date.now()), runningSince: null }),
     // Moving to another stage stops the clock; the interviewer presses Start when that stage really begins.
-    // Unused minutes of a finished stage stay in "Interview left".
-    goTo: (i: number) => { if (i >= 0 && i < stageMinutes.length) put({ ...bank(s), stage: i, stageMs: 0, runningSince: null }); },
+    // Unused minutes of a finished stage stay in "Interview left"; going back to a stage resumes its own clock.
+    goTo: (i: number) => { if (i >= 0 && i < stageMinutes.length && i !== s.stage) put(moveStage(s, i, Date.now())); },
     reset: () => put(fresh()),
   };
 }

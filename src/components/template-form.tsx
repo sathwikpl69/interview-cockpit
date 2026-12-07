@@ -58,7 +58,7 @@ export function TemplateForm({ t, onChange }: Props) {
                   onDelete={() => { if (confirm("Delete this question?")) edit((d) => { d.questions.splice(i, 1); }); }} />
               ))}
               <Button size="sm" variant="outline" onClick={() => edit((d) => {
-                d.questions.push({ id: newId("q", t.questions.map((x) => x.id)), stage: s.id, criterion: s.criteria[0] ?? t.criteria[0].id, question: "New question", answer: "Listen for (any words are fine):\n• \n\nA good answer can also sound like:\n• \n\nWeak answer:\n• " });
+                d.questions.push({ id: newId("q", t.questions.map((x) => x.id)), stage: s.id, criterion: s.criteria[0] ?? t.criteria[0].id, topic: "", candidates: [], question: "New question", answer: "Listen for (any words are fine):\n• \n\nA good answer can also sound like:\n• \n\nWeak answer:\n• " });
               })}>Add a question to {s.name}</Button>
             </div>
           );
@@ -72,7 +72,7 @@ export function TemplateForm({ t, onChange }: Props) {
         ))}
         <Button size="sm" variant="outline" onClick={() => edit((d) => {
           const stage = t.stages.find((s) => t.tasks.some((x) => x.stage === s.id)) ?? t.stages[0];
-          d.tasks.push({ id: newId("p", t.tasks.map((x) => x.id)), stage: stage.id, kind: "coding", title: "New task", minutes: stage.minutes, rules: "", brief: "Describe the task.", data: "", examples: [], lookFor: [], hints: [], followUps: [], solutions: [], preview: "" });
+          d.tasks.push({ id: newId("p", t.tasks.map((x) => x.id)), stage: stage.id, kind: "coding", title: "New task", minutes: stage.minutes, rules: "", brief: "Describe the task.", data: "", examples: [], constraints: [], lookFor: [], hints: [], followUps: [], solutions: [], preview: "" });
         })}>Add a task</Button>
       </Section>
 
@@ -135,7 +135,8 @@ function TaskEditor({ k, t, onChange, onDelete }: { k: Task; t: Template; onChan
       <Field label="Rules (shown to the candidate)"><Textarea rows={3} value={k.rules} onChange={(e) => set({ rules: e.target.value })} /></Field>
       <Field label="The task (shown to the candidate)"><Textarea rows={6} value={k.brief} onChange={(e) => set({ brief: e.target.value })} /></Field>
       <Lines label="Examples, one per line: input → output" value={k.examples.map((e) => `${e.input} → ${e.output}`)} mono
-        onChange={(v) => set({ examples: v.map((l) => { const [input, ...rest] = l.split("→"); return { input: input.trim(), output: rest.join("→").trim() }; }) })} />
+        onChange={(v) => set({ examples: v.map((l) => { const [input, ...rest] = l.split("→"); return { input: input.trim(), output: rest.join("→").trim(), explanation: "" }; }) })} />
+      <Lines label="Constraints (shown to the candidate)" value={k.constraints} mono onChange={(v) => set({ constraints: v })} />
       <Field label="Sample data for the candidate (optional)"><Textarea rows={4} className="font-mono text-[13px]" value={k.data} onChange={(e) => set({ data: e.target.value })} /></Field>
       <div className="grid gap-3 lg:grid-cols-3 [&>*]:min-w-0">
         <Lines label="Look for (interviewer only)" value={k.lookFor} onChange={(v) => set({ lookFor: v })} />
@@ -155,7 +156,7 @@ function TaskEditor({ k, t, onChange, onDelete }: { k: Task; t: Template; onChan
             <Textarea aria-label="Code" rows={8} spellCheck={false} className="font-mono text-[13px]" value={s.code} onChange={(e) => sol(i, { code: e.target.value })} />
           </div>
         ))}
-        <Button size="sm" variant="outline" onClick={() => set({ solutions: [...k.solutions, { approach: "", language: "Python", explain: "", code: "" }] })}>Add a solution</Button>
+        <Button size="sm" variant="outline" onClick={() => set({ solutions: [...k.solutions, { approach: "", language: "Python", explain: "", code: "", run: "", output: "" }] })}>Add a solution</Button>
       </div>
       <Field label="Preview of a finished app – HTML page, interviewer only (optional)">
         <Textarea rows={5} spellCheck={false} className="font-mono text-[13px]" placeholder="<!doctype html>…" value={k.preview} onChange={(e) => set({ preview: e.target.value })} />

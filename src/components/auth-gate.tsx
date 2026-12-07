@@ -1,7 +1,7 @@
 "use client";
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
-import { db, invitedEmail, supabase, type TeamMember } from "@/lib/db";
+import { db, invitedEmail, linkToken, supabase, type TeamMember } from "@/lib/db";
 import { AppShell } from "./app-shell";
 import { Loader } from "./bits";
 import { Button } from "./ui/button";
@@ -19,7 +19,7 @@ export const useMe = () => useCtx().me;
 /** Which screen set is showing. People with both roles switch at the top; others have one fixed mode. */
 export const useMode = () => { const { mode, setMode } = useCtx(); return { mode, setMode }; };
 
-/** Sign-in with a one-time code by email. Only emails on the team list get in. */
+/** Sign-in with email + password; the first time (and after a forgotten password) by an emailed link or code. Only emails on the team list get in. */
 export function AuthGate({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null | undefined>(undefined);
   // Who is signed in, looked up for one user id at a time.
@@ -74,6 +74,8 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
         <Button variant="outline" className="mt-6" onClick={() => supabase.auth.signOut()}>Sign out</Button>
       </Centered>
     );
+  // First sign-in (by link or code) sets a password, so later sign-ins need no email. After "forgot password" too.
+  if (!session.user.user_metadata?.has_password || wantsNewPassword()) return <SetPassword hasOne={!!session.user.user_metadata?.has_password} />;
   return (
     <MeContext.Provider value={{ me, mode, setMode }}>
       <AppShell>{children}</AppShell>
@@ -98,13 +100,54 @@ function Centered({ children }: { children: React.ReactNode }) {
   return <main className="flex flex-1 items-center justify-center p-6"><div className="w-full max-w-sm">{children}</div></main>;
 }
 
+// Set in this tab when someone signs in by an emailed link or code, so they are asked for a (new) password.
+const NEW_PW = "set-password";
+const wantsNewPassword = () => { try { return sessionStorage.getItem(NEW_PW) === "1"; } catch { return false; } };
+const markNewPassword = (on: boolean) => { try { if (on) sessionStorage.setItem(NEW_PW, "1"); else sessionStorage.removeItem(NEW_PW); } catch { /* ignore */ } };
+
+function SetPassword({ hasOne }: { hasOne: boolean }) {
+  const [pw, setPw] = useState("");
+  const [again, setAgain] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    if (pw.length < 8) return setError("Use at least 8 characters.");
+    if (pw !== again) return setError("The two passwords are different.");
+    setBusy(true); setError("");
+    const { error } = await supabase.auth.updateUser({ password: pw, data: { has_password: true } });
+    setBusy(false);
+    if (error) return setError(error.message);
+    markNewPassword(false);
+  }
+  return (
+    <Centered>
+      <h1 className="text-2xl font-semibold tracking-tight">{hasOne ? "Set a new password" : "Set your password"}</h1>
+      <p className="text-muted-foreground mt-1 mb-8">Next time, sign in with your email and this password. You stay signed in on this device until you sign out.</p>
+      <form className="space-y-3" onSubmit={save}>
+        <Label htmlFor="pw">Password</Label>
+        <Input id="pw" type="password" autoComplete="new-password" required autoFocus value={pw} onChange={(e) => setPw(e.target.value)} />
+        <Label htmlFor="pw2">Type it again</Label>
+        <Input id="pw2" type="password" autoComplete="new-password" required value={again} onChange={(e) => setAgain(e.target.value)} />
+        <Button type="submit" className="w-full" disabled={busy}>{busy ? "Saving…" : "Save password"}</Button>
+        {hasOne && <Button type="button" variant="ghost" className="w-full" onClick={() => { markNewPassword(false); location.reload(); }}>Keep my current password</Button>}
+      </form>
+      {error && <p role="alert" className="text-destructive mt-4 text-sm">{error}</p>}
+    </Centered>
+  );
+}
+
 function SignIn() {
-  // An invite email links here with ?invite=<email>; fill it in so they only press Send code.
+  // Email buttons link here with ?invite=<email>&token_hash=...; one click on Continue signs in.
+  // A link is opened only on a click, never on load: company mail scanners open links and would use it up.
   // SignIn only renders after the browser has checked the session, so window is always there.
-  const [invited] = useState(() => (typeof window === "undefined" ? "" : invitedEmail(window.location.search)));
-  const [email, setEmail] = useState(invited);
+  const [search] = useState(() => (typeof window === "undefined" ? "" : window.location.search));
+  const [token, setToken] = useState(() => linkToken(search));
+  const [email, setEmail] = useState(() => invitedEmail(search));
+  const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
-  const [sent, setSent] = useState(false);
+  // password = normal sign-in; link = ask for an email; sent = email sent, code box shown.
+  const [step, setStep] = useState<"password" | "link" | "sent">(() => (invitedEmail(search) ? "link" : "password"));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -112,27 +155,61 @@ function SignIn() {
     setBusy(true); setError("");
     const { error } = await fn();
     setBusy(false);
-    // Supabase allows one code per email per minute; say it in plain words.
+    // Supabase allows one email per address per minute; say it in plain words.
     const wait = error?.message.match(/after (\d+) seconds/)?.[1];
-    if (error) setError(wait ? `A code was sent a moment ago. Check your inbox, or wait ${wait} seconds to ask for a new one.` : error.message); else after?.();
+    if (error) setError(wait ? `An email was sent a moment ago. Check your inbox, or wait ${wait} seconds to ask for a new one.` : error.message === "Invalid login credentials" ? "Wrong email or password. First time here, or forgot it? Use the email link below." : error.message);
+    else after?.();
   }
+  const signedInByEmail = () => { markNewPassword(true); history.replaceState(null, "", "/"); };
+  const sendLink = () => run(() => supabase.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: true, emailRedirectTo: `${location.origin}/` } }), () => setStep("sent"));
+
+  if (token)
+    return (
+      <Centered>
+        <h1 className="text-2xl font-semibold tracking-tight">Interview Cockpit</h1>
+        <p className="text-muted-foreground mt-1 mb-8">{email ? <>Sign in as <b>{email}</b>.</> : "Finish signing in."} Then you set a password for next time.</p>
+        <Button className="w-full" disabled={busy} onClick={() => run(() => supabase.auth.verifyOtp({ token_hash: token.tokenHash, type: token.type }), signedInByEmail)}>
+          {busy ? "Signing in…" : "Continue"}
+        </Button>
+        {error && (
+          <>
+            <p role="alert" className="text-destructive mt-4 text-sm">This link has expired or was already used. Ask for a new one.</p>
+            <Button variant="outline" className="mt-3 w-full" onClick={() => { setToken(null); setError(""); setStep("link"); history.replaceState(null, "", "/"); }}>Email me a new link</Button>
+          </>
+        )}
+      </Centered>
+    );
 
   return (
     <Centered>
       <h1 className="text-2xl font-semibold tracking-tight">Interview Cockpit</h1>
-      <p className="text-muted-foreground mt-1 mb-8">{invited ? "You've been invited. Press Send code and we email you a one-time code to sign in." : "Sign in with your work email. We send you a one-time code."}</p>
-      {!sent ? (
-        <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); run(() => supabase.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: true } }), () => setSent(true)); }}>
+      <p className="text-muted-foreground mt-1 mb-8">
+        {step === "password" ? "Sign in with your work email and password." : step === "link" ? "First time, or forgot your password? We email you a sign-in link." : `We emailed ${email}. Press the button in the email, or type the code from it here.`}
+      </p>
+      {step === "password" && (
+        <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); run(() => supabase.auth.signInWithPassword({ email: email.trim(), password })); }}>
           <Label htmlFor="email">Email</Label>
-          <Input id="email" type="email" required autoFocus value={email} onChange={(e) => setEmail(e.target.value)} />
-          <Button type="submit" className="w-full" disabled={busy}>{busy ? "Sending…" : "Send code"}</Button>
+          <Input id="email" type="email" autoComplete="email" required autoFocus value={email} onChange={(e) => setEmail(e.target.value)} />
+          <Label htmlFor="password">Password</Label>
+          <Input id="password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+          <Button type="submit" className="w-full" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</Button>
+          <Button type="button" variant="ghost" className="w-full" onClick={() => { setError(""); setStep("link"); }}>First time, or forgot your password?</Button>
         </form>
-      ) : (
-        <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); run(() => supabase.auth.verifyOtp({ email: email.trim(), token: code.trim(), type: "email" })); }}>
-          <Label htmlFor="code">Code sent to {email}</Label>
+      )}
+      {step === "link" && (
+        <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); sendLink(); }}>
+          <Label htmlFor="email">Email</Label>
+          <Input id="email" type="email" autoComplete="email" required autoFocus value={email} onChange={(e) => setEmail(e.target.value)} />
+          <Button type="submit" className="w-full" disabled={busy}>{busy ? "Sending…" : "Email me a sign-in link"}</Button>
+          <Button type="button" variant="ghost" className="w-full" onClick={() => { setError(""); setStep("password"); }}>I have a password</Button>
+        </form>
+      )}
+      {step === "sent" && (
+        <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); run(() => supabase.auth.verifyOtp({ email: email.trim(), token: code.trim(), type: "email" }), signedInByEmail); }}>
+          <Label htmlFor="code">Code from the email</Label>
           <Input id="code" inputMode="numeric" autoComplete="one-time-code" required autoFocus value={code} onChange={(e) => setCode(e.target.value)} />
           <Button type="submit" className="w-full" disabled={busy}>{busy ? "Checking…" : "Sign in"}</Button>
-          <Button type="button" variant="ghost" className="w-full" onClick={() => { setSent(false); setCode(""); }}>Use a different email</Button>
+          <Button type="button" variant="ghost" className="w-full" onClick={() => { setStep("link"); setCode(""); setError(""); }}>Use a different email</Button>
         </form>
       )}
       {error && <p role="alert" className="text-destructive mt-4 text-sm">{error}</p>}

@@ -4,7 +4,7 @@ import type { CandidateFields } from "./candidate";
 import type { Ratings } from "./scoring";
 import { templateSchema, type Template } from "./template";
 import { techIntern } from "./templates/tech-intern";
-export { inviteLink, invitedEmail } from "./invite-email";
+export { inviteLink, invitedEmail, linkToken } from "./invite-email";
 
 // All data access goes through here. Row level security in supabase/schema.sql decides who may read/write.
 export const supabase = createBrowserClient(
@@ -50,8 +50,8 @@ export const db = {
   team: async () => must(await supabase.from("allowed_users").select("*").order("display_name")) as TeamMember[],
   addMember: async (m: TeamMember) => must(await supabase.from("allowed_users").insert({ ...m, email: m.email.toLowerCase().trim() })),
   /**
-   * Emails a team member an invitation: a button to the sign-in screen with their email filled in.
-   * No sign-in code is sent – they get a fresh one when they press Send code. Sent by the server (/api/invite).
+   * Has Supabase email a team member their invitation: one click on its button signs them in, then they set a
+   * password for later sign-ins. Requested by the server (/api/invite), which checks the caller is an admin.
    */
   invite: async (email: string) => {
     const { data: { session } } = await supabase.auth.getSession();
@@ -104,8 +104,8 @@ export const db = {
     if (!rows.length) throw new Error("Not deleted. Only admins can delete templates, and the ready-made one stays.");
   },
 
-  rounds: async () => must(await supabase.from("rounds").select("*").order("created_at", { ascending: false })) as RoundRow[],
-  round: async (id: string) => must(await supabase.from("rounds").select("*").eq("id", id).single()) as RoundRow,
+  rounds: async () => (must(await supabase.from("rounds").select("*").order("created_at", { ascending: false })) as RoundRow[]).map(withDefaults),
+  round: async (id: string) => withDefaults(must(await supabase.from("rounds").select("*").eq("id", id).single()) as RoundRow),
   async createRound(name: string, tpl: TemplateRow): Promise<RoundRow> {
     if (!tpl.checked) throw new Error("Review and mark this template as checked before using it.");
     return must(await supabase.from("rounds").insert({ name, template_id: tpl.id, template_snapshot: tpl.content }).select().single()) as RoundRow;
@@ -164,3 +164,10 @@ export const db = {
     if (!rows.length) throw new Error("Not saved. Only the interviewer who ran this interview can change it.");
   },
 };
+
+// A round keeps the template as it was when the round was made; fields added to the template later
+// (topics, constraints, run output…) get their defaults here so older rounds still open.
+function withDefaults(r: RoundRow): RoundRow {
+  const p = templateSchema.safeParse(r.template_snapshot);
+  return p.success ? { ...r, template_snapshot: p.data } : r;
+}

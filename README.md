@@ -115,7 +115,7 @@ flowchart TB
       API["/api/generate<br/>(server only)"]
     end
     subgraph Supabase["🟢 Supabase"]
-      AUTH[Email one-time code]
+      AUTH[Email link, then password]
       DB[(Postgres<br/>+ row level security<br/>+ audit log)]
       RT[Realtime]
     end
@@ -153,16 +153,32 @@ npm install
 3. Open [`supabase/schema.sql`](supabase/schema.sql), and at the very bottom change `you@example.com` and `Your Name` to **your own email and name**. You will be the first admin.
 4. Paste the whole file into the editor and press **Run**. It creates the tables, the security rules, the audit log and the realtime feed.
 
-### ✉️ Step 3 · Turn on sign-in with a one-time code
+### ✉️ Step 3 · Turn on sign-in
 
-There are no passwords. People type their email and get a 6-digit code.
+People sign in with email and password. The first time (from **Send invite**) and after a forgotten password they get an email with a one-click button (and a code as backup), then set a password. They stay signed in on that device until they sign out.
 
 1. **Authentication → Sign In / Providers → Email**: keep **Email** enabled.
-2. **Authentication → Emails**: in both the **Magic Link** and the **Confirm signup** templates, make sure the email body contains `{{ .Token }}` (a first-time sign-in uses *Confirm signup*), for example:
+2. **Authentication → URL Configuration → Redirect URLs**: add your site, e.g. `https://your-app.vercel.app/**` and `http://localhost:3000/**`.
+3. **Authentication → Emails**: set both templates. The button opens the app, and one click on **Continue** signs in (the click stops company mail scanners from using the link up).
+
+   **Confirm signup** (a first sign-in, so an invite). Subject: `You've been invited to Interview Cockpit`
 
    ```html
-   <h2>Your sign-in code</h2>
-   <p>Enter this code in Interview Cockpit: <b>{{ .Token }}</b></p>
+   <h2>You've been invited to Interview Cockpit</h2>
+   <p>You have been added to the interview team. Press the button to sign in, then set a password for next time.</p>
+   <p><a href="{{ .RedirectTo }}?invite={{ .Email }}&token_hash={{ .TokenHash }}&type=email" style="background:#0f766e;color:#fff;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:600;display:inline-block">Accept invite</a></p>
+   <p>Or type this code on the sign-in page: <b>{{ .Token }}</b></p>
+   <p style="color:#666;font-size:13px">The button and code work once and expire in an hour.</p>
+   ```
+
+   **Magic link** (later email sign-ins, e.g. a forgotten password). Subject: `Sign in to Interview Cockpit`
+
+   ```html
+   <h2>Sign in to Interview Cockpit</h2>
+   <p>Press the button to sign in. You can then set a new password.</p>
+   <p><a href="{{ .RedirectTo }}?invite={{ .Email }}&token_hash={{ .TokenHash }}&type=email" style="background:#0f766e;color:#fff;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:600;display:inline-block">Sign in</a></p>
+   <p>Or type this code on the sign-in page: <b>{{ .Token }}</b></p>
+   <p style="color:#666;font-size:13px">The button and code work once and expire in an hour. If you did not ask for this, ignore it.</p>
    ```
 
 > [!TIP]
@@ -184,8 +200,6 @@ Then fill in `.env.local`:
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Same page → the **anon / publishable** key | ✅ Yes |
 | `GEMINI_API_KEY` | [aistudio.google.com/api-keys](https://aistudio.google.com/api-keys) → **Create API key** | Only for *Create a template with AI* |
 | `GEMINI_MODEL` | Leave out to use `gemini-flash-latest` | Optional |
-| `SMTP_USER`, `SMTP_PASS` | The mailbox that sends invites (for Gmail: the address and an [app password](https://myaccount.google.com/apppasswords)) | Only for *Send invite* |
-| `SMTP_HOST`, `SMTP_PORT` | Leave out for Gmail (`smtp.gmail.com`, `587`) | Optional |
 
 ```env
 NEXT_PUBLIC_SUPABASE_URL=https://abcd1234.supabase.co

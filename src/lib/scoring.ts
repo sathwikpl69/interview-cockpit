@@ -53,3 +53,13 @@ export function panelSummary(t: Template, all: Ratings[]): Score & { discuss: st
     .map((c) => c.id);
   return { ...applyRule(t, avg, anyOne), discuss, interviewers: done.length };
 }
+
+/** What is still empty before an interview can be finished: every criterion, every stage's notes and the overall notes. */
+export function missingForFinish(t: Template, ratings: Ratings, stageNotes: Record<string, string>, notes: string): string[] {
+  const unrated = t.criteria.filter((c) => !isRated(ratings[c.id])).map((c) => c.id);
+  return [
+    ...(unrated.length ? [`Rate ${unrated.join(", ")}`] : []),
+    ...t.stages.filter((s) => !stageNotes[s.id]?.trim()).map((s) => `Notes for ${s.name}`),
+    ...(notes.trim() ? [] : ["Overall notes"]),
+  ];
+}

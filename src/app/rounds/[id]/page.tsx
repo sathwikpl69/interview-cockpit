@@ -104,6 +104,7 @@ export default function RoundPage() {
         <input ref={fileRef} type="file" accept=".xlsx,.csv" hidden onChange={(e) => e.target.files?.[0] && onFile(e.target.files[0])} />
         <Button variant="outline" onClick={() => fileRef.current?.click()}>Import from Excel</Button>
         <Button variant="outline" onClick={() => setAdding(true)}>Add candidate</Button>
+        <Button variant="outline" onClick={() => router.push(`/rounds/${id}/sheet`)}>Score sheet (live)</Button>
         <Button onClick={exportSheet} disabled={!doneCount}>Download mark sheet</Button>
         {admin && (
           <DropdownMenu>
@@ -149,7 +150,12 @@ export default function RoundPage() {
                   <td className="px-3 py-2 tabular-nums text-muted-foreground">{c.number}</td>
                   <td className="min-w-44 px-3 py-2">
                     <button className="text-left font-medium hover:underline" onClick={() => setEditing(c)}>{c.name}</button>
-                    {c.fields.github && <a className="block w-fit text-xs text-primary underline" href={c.fields.github} target="_blank" rel="noreferrer">GitHub</a>}
+                    {(c.fields.github || c.fields.resumeUrl) && (
+                      <span className="flex gap-3 text-xs">
+                        {c.fields.github && <a className="text-primary underline" href={c.fields.github} target="_blank" rel="noreferrer">GitHub</a>}
+                        {c.fields.resumeUrl && <a className="text-primary underline" href={c.fields.resumeUrl} target="_blank" rel="noreferrer">Resume</a>}
+                      </span>
+                    )}
                   </td>
                   <td className="whitespace-nowrap px-3 py-2 text-muted-foreground">
                     {t.candidateKind === "student" ? [c.fields.usn, c.fields.branch].filter(Boolean).join(" · ") : [c.fields.company, c.fields.yearsExperience && `${c.fields.yearsExperience} yrs`].filter(Boolean).join(" · ")}

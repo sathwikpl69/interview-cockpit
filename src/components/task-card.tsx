@@ -3,6 +3,7 @@ import { useState } from "react";
 import type { Task } from "@/lib/template";
 import { Button } from "@/components/ui/button";
 import { RichText } from "@/components/rich-text";
+import { exampleLines } from "@/lib/candidate-md";
 
 // One coding or build task with its examples, interviewer notes, preview and solutions grouped by approach.
 export function TaskCard({ task, minutes, onDownload, note = "picked for this candidate (the next candidate gets a different one)" }: { task: Task; minutes: number; onDownload?: () => void; note?: string }) {
@@ -26,9 +27,11 @@ export function TaskCard({ task, minutes, onDownload, note = "picked for this ca
       <div className="space-y-4 p-4">
         {task.rules && <RichText text={task.rules} className="text-sm text-muted-foreground" />}
         <RichText text={task.brief} className="text-[15px]" />
-        {task.examples.length > 0 && (
-          <pre className="overflow-x-auto rounded-md bg-muted p-3 font-mono text-[13px]">{task.examples.map((e) => `${e.input}  →  ${e.output}`).join("\n")}</pre>
-        )}
+        {task.examples.map((e, n) => (
+          <div key={n}><h4 className="text-sm font-medium">Example {n + 1}</h4>
+            <pre className="mt-1 overflow-x-auto whitespace-pre-wrap rounded-md bg-muted p-3 font-mono text-[13px]">{exampleLines(e).join("\n")}</pre></div>
+        ))}
+        {task.constraints.length > 0 && <div><h4 className="text-sm font-medium">Constraints</h4><ul className="mt-1 list-disc space-y-1 pl-5 font-mono text-[13px]">{task.constraints.map((c, i) => <li key={i}>{c}</li>)}</ul></div>}
         {task.data && <div><h4 className="text-sm font-medium">Sample data (also in the file)</h4><pre className="mt-1 max-h-64 overflow-auto rounded-md bg-muted p-3 font-mono text-[13px]">{task.data}</pre></div>}
         {task.preview && (
           <div>
@@ -38,7 +41,7 @@ export function TaskCard({ task, minutes, onDownload, note = "picked for this ca
           </div>
         )}
         {list("Look for", task.lookFor)}
-        {list("Hints, in this order (count them)", task.hints, true)}
+        {list("Hints, in this order (count them) – also at the end of the candidate's file", task.hints, true)}
         {list("Ask afterwards", task.followUps)}
         {task.solutions.length > 0 && (
           <div>
@@ -52,7 +55,9 @@ export function TaskCard({ task, minutes, onDownload, note = "picked for this ca
                     <div key={s.language}>
                       <div className="text-xs font-medium text-muted-foreground">{s.language}</div>
                       {s.language === "Plan" ? <RichText text={s.code} className="mt-1 rounded-md border bg-muted/40 p-4 text-[15px]" />
-                        : <pre className="mt-1 overflow-x-auto rounded-md bg-foreground p-3 font-mono text-[13px] leading-relaxed text-background">{s.code}</pre>}
+                        : <pre className="mt-1 overflow-x-auto rounded-md bg-foreground p-3 font-mono text-[13px] leading-relaxed text-background">{s.run ? `${s.code}\n\n${s.run}` : s.code}</pre>}
+                      {s.output && <><div className="mt-2 text-xs font-medium text-muted-foreground">When you run it, you see</div>
+                        <pre className="mt-1 overflow-x-auto rounded-md border bg-muted p-3 font-mono text-[13px]">{s.output}</pre></>}
                     </div>
                   ))}
                 </div>

@@ -4,7 +4,7 @@ import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { db, type InterviewRow } from "@/lib/db";
-import { scoreInterview, type Ratings } from "@/lib/scoring";
+import { missingForFinish, scoreInterview, type Ratings } from "@/lib/scoring";
 import type { Template, Task } from "@/lib/template";
 import { candidatePack, packFileName } from "@/lib/candidate-md";
 import { candidateIndex, picksFor, type Picks } from "@/lib/pick";
@@ -47,11 +47,12 @@ function Cockpit({ iv, cand, round, readOnly }: Props) {
   const [saveError, setSaveError] = useState(false);
   const [retry, setRetry] = useState(0);
   const stage = t.stages[timer.stage];
-  // This candidate's own questions and tasks (neighbours in the queue get different ones).
-  const picks = useMemo(() => t.stages.map((s) => picksFor(t, s.id, round.id, candidateIndex(cand))), [t, round.id, cand]);
+  // This candidate's own questions and tasks (neighbours in the queue get different ones; questions about their project only they get).
+  const picks = useMemo(() => t.stages.map((s) => picksFor(t, s.id, round.id, candidateIndex(cand), [cand.fields.kind === "student" ? cand.fields.usn ?? "" : "", cand.name])), [t, round.id, cand]);
   // One file per stage: you send the coding problem in the coding stage and the build task in the build stage.
   const downloadTask = (task: Task) => download(packFileName(cand.name, task.title), candidatePack(t, [task], cand.name), "text/markdown");
   const score = scoreInterview(t, ratings);
+  const missing = missingForFinish(t, ratings, stageNotes, notes);
   const currentJson = JSON.stringify({ r: ratings, s: stageNotes, n: notes });
   const saving = currentJson !== savedJson;
 
@@ -89,7 +90,8 @@ function Cockpit({ iv, cand, round, readOnly }: Props) {
     catch (e) { toast.error((e as Error).message); }
   }
   async function finish() {
-    if (!score.complete) { toast.error("Rate every criterion before finishing."); return; }
+    // Drafts autosave, but the interview only counts as finished (and reaches the score sheet) when everything is written.
+    if (missing.length) { toast.error(`Fill these in before finishing: ${missing.join(" · ")}`); return; }
     try {
       await db.saveInterview(iv.id, { status: "done", finished_at: new Date().toISOString(), ratings, stage_notes: stageNotes, notes, total: score.total, proceed: score.proceed });
       timer.pause();
@@ -137,7 +139,10 @@ function Cockpit({ iv, cand, round, readOnly }: Props) {
             {!readOnly && (status === "done"
               ? <div className="mt-3 flex items-center justify-between text-sm"><span className="text-pass font-medium">Interview finished and saved.</span>
                   <Button variant="ghost" size="sm" onClick={reopen}>Edit scores</Button></div>
-              : <Button className="mt-3 w-full" onClick={finish}>Finish interview and save scores</Button>)}
+              : <>
+                  <Button className="mt-3 w-full" onClick={finish} disabled={missing.length > 0}>Finish interview and save scores</Button>
+                  {missing.length > 0 && <p className="mt-2 text-xs text-muted-foreground">Still to fill in: {missing.join(" · ")}</p>}
+                </>)}
             {!readOnly && <p className="mt-2 text-xs text-muted-foreground" aria-live="polite">{saveError ? "Not saved – retrying every 5 seconds. Keep this tab open." : saving ? "Saving…" : "All changes saved"}</p>}
           </section>
         </aside>
@@ -210,6 +215,8 @@ function StageContent({ t, stageId, picks, onDownload }: { t: Template; stageId:
                 <details className="group">
                   <summary className="flex cursor-pointer list-none items-start gap-3 p-3">
                     <span className="mt-0.5 rounded bg-secondary px-1.5 text-xs font-medium" title={crit(q.criterion)?.name}>{q.criterion}</span>
+                    {q.topic && <span className="mt-0.5 rounded border px-1.5 text-xs font-medium">{q.topic}</span>}
+                    {q.candidates.length > 0 && <span className="mt-0.5 rounded bg-now-soft px-1.5 text-xs font-medium" title="Written for this candidate, from their GitHub project">Their project</span>}
                     <span className="flex-1">{q.question}</span>
                     <span className="text-xs text-primary group-open:hidden">Model answer</span>
                   </summary>
@@ -226,10 +233,10 @@ function StageContent({ t, stageId, picks, onDownload }: { t: Template; stageId:
 
 function ScorePanel({ t, stageIndex, ratings, readOnly, onRate }: { t: Template; stageIndex: number; ratings: Ratings; readOnly: boolean; onRate: (c: string, v: number) => void }) {
   const stageCriteria = t.stages[stageIndex].criteria;
-  // First stage that scores a criterion; -1 = not tied to a stage (e.g. communication), open the whole interview.
-  // A later stage's skills are locked until you reach it, so nobody scores what they have not seen yet; earlier ones stay open to fix mistakes.
+  // First stage that scores a criterion; -1 = not tied to a stage (e.g. communication).
+  // Every skill can be scored at any time; this stage's skills are highlighted and listed first.
   const first = (id: string) => t.stages.findIndex((s) => s.criteria.includes(id));
-  const rank = (id: string) => (stageCriteria.includes(id) ? 0 : first(id) > stageIndex ? 2 : 1);
+  const rank = (id: string) => (stageCriteria.includes(id) ? 0 : 1);
   const order = [...t.criteria].sort((a, b) => rank(a.id) - rank(b.id));
   const [open, setOpen] = useState<string | null>(null);
   const [info, setInfo] = useState(false);
@@ -244,16 +251,16 @@ function ScorePanel({ t, stageIndex, ratings, readOnly, onRate }: { t: Template;
       </div>
       {info && (
         <p className="border-b bg-muted/50 px-4 py-2.5 text-sm">
-          <span className="font-medium">Yellow = skills for this stage.</span> Score them now. Skills of later stages are greyed out until you reach that stage.
-          Skills from earlier stages stay open so you can fix a score, and &ldquo;whole interview&rdquo; skills can be scored any time. Click a skill&apos;s name to see what 1, 3 and 5 mean.
+          <span className="font-medium">Yellow = skills for this stage.</span> Score them now. Every other skill stays open too, so you can score it
+          the moment you see it or fix a score later. Click a skill&apos;s name to see what 1, 3 and 5 mean.
         </p>
       )}
       <ul className="divide-y">
         {order.map((c) => {
-          const here = stageCriteria.includes(c.id), at = first(c.id), locked = at > stageIndex;
-          const when = here ? "this stage" : at === -1 ? "whole interview" : locked ? `unlocks in stage ${at + 1}` : `stage ${at + 1}`;
+          const here = stageCriteria.includes(c.id), at = first(c.id);
+          const when = here ? "this stage" : at === -1 ? "whole interview" : `stage ${at + 1}`;
           return (
-            <li key={c.id} className={cn("px-4 py-2.5", here && "bg-now-soft shadow-[inset_3px_0_0_var(--now)]", locked && "opacity-60")}>
+            <li key={c.id} className={cn("px-4 py-2.5", here && "bg-now-soft shadow-[inset_3px_0_0_var(--now)]")}>
               <div className="flex items-center gap-2">
                 <button className="min-w-0 flex-1 text-left" onClick={() => setOpen(open === c.id ? null : c.id)} aria-expanded={open === c.id}>
                   <span className="text-sm font-medium">{c.id} {c.name}</span>
@@ -261,7 +268,7 @@ function ScorePanel({ t, stageIndex, ratings, readOnly, onRate }: { t: Template;
                 </button>
                 <div role="radiogroup" aria-label={`${c.id} ${c.name}`} className="flex gap-1">
                   {[1, 2, 3, 4, 5].map((n) => (
-                    <button key={n} role="radio" aria-checked={ratings[c.id] === n} disabled={readOnly || locked} title={locked ? `Opens when you reach stage ${at + 1}` : undefined} onClick={() => onRate(c.id, n)}
+                    <button key={n} role="radio" aria-checked={ratings[c.id] === n} disabled={readOnly} onClick={() => onRate(c.id, n)}
                       className={cn("size-10 rounded-md border text-sm font-medium tabular-nums transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 disabled:cursor-not-allowed",
                         ratings[c.id] === n ? (n === 1 ? "border-over bg-over text-over-foreground" : "border-primary bg-primary text-primary-foreground") : "bg-card hover:bg-muted")}>
                       {n}

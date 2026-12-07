@@ -70,3 +70,12 @@ describe("panelSummary", () => {
     expect(panelSummary(techIntern, [ratingsA]).total).toBe(76);
   });
 });
+
+describe("missingForFinish", () => {
+  it("lists every empty score, stage note and the overall note, and nothing once all are written", async () => {
+    const { missingForFinish } = await import("./scoring");
+    const tpl = { criteria: [{ id: "A1" }, { id: "A2" }], stages: [{ id: "s1", name: "Intro" }, { id: "s2", name: "Coding" }] } as unknown as Parameters<typeof missingForFinish>[0];
+    expect(missingForFinish(tpl, { A1: 3 }, { s1: "ok", s2: "  " }, "")).toEqual(["Rate A2", "Notes for Coding", "Overall notes"]);
+    expect(missingForFinish(tpl, { A1: 3, A2: 4 }, { s1: "ok", s2: "fine" }, "good")).toEqual([]);
+  });
+});

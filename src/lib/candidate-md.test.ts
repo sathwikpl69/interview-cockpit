@@ -16,11 +16,11 @@ describe("candidatePack", () => {
     expect(md).toContain(build.data.split("\n")[1]);
   });
 
-  it("never leaks solutions, hints or look-for notes to the candidate", () => {
+  it("never leaks solutions or look-for notes; only a coding problem shows its hints", () => {
     for (const task of techIntern.tasks) {
       const one = candidatePack(techIntern, [task], "X");
       for (const s of task.solutions) expect(one).not.toContain(s.code.split("\n").reduce((a, b) => (b.length > a.length ? b : a)));
-      for (const h of task.hints) expect(one).not.toContain(h);
+      for (const h of task.hints) (task.kind === "coding" ? expect(one) : expect(one).not).toContain(h);
       for (const l of task.lookFor) expect(one).not.toContain(l);
       for (const f of task.followUps) expect(one).not.toContain(f);
       if (task.preview) expect(one).not.toContain("<!doctype html>");
@@ -32,6 +32,11 @@ describe("candidatePack", () => {
     expect(one).toContain(`# ${coding.title} – Test Candidate`);
     expect(one).toContain(`**Time:** ${stageMin("coding")} minutes`);
     expect(one).not.toContain("| Part |");
+  });
+
+  it("writes examples the way the cockpit shows them", () => {
+    const one = candidatePack(techIntern, [coding], "X");
+    expect(one).toContain(["### Example 1", "", "```", `Input: ${coding.examples[0].input}`, `Output: ${coding.examples[0].output}`].join("\n"));
   });
 
   it("makes a safe file name", () => {

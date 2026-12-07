@@ -21,6 +21,8 @@ export const stageSchema = z.object({
   guide: z.array(z.string()).default([]),
   // Each candidate gets this many questions from the stage's pool, different from the candidates next to them. 0 = show all.
   questionsPerCandidate: z.number().int().min(0).default(0),
+  // Or per topic, e.g. { JS: 2, Python: 2, Web: 3, SQL: 2 }: that many of each topic per candidate (used instead of questionsPerCandidate).
+  topicQuota: z.record(z.string(), z.number().int().min(0)).default({}),
 });
 
 export const questionSchema = z.object({
@@ -29,6 +31,9 @@ export const questionSchema = z.object({
   criterion: z.string().min(1),
   question: z.string().min(1),
   answer: z.string().min(1),
+  topic: z.string().default(""), // e.g. JS, Python, Web, SQL (see the stage's topicQuota)
+  // Only for these candidates (USN or name), e.g. a question about their own project. Empty = anyone.
+  candidates: z.array(z.string()).default([]),
 });
 
 export const taskSchema = z.object({
@@ -39,13 +44,15 @@ export const taskSchema = z.object({
   minutes: z.number().int().positive().max(180),
   rules: z.string().default(""), // shown to the candidate
   brief: z.string().min(1), // shown to the candidate
-  examples: z.array(z.object({ input: z.string(), output: z.string() })).default([]),
+  examples: z.array(z.object({ input: z.string(), output: z.string(), explanation: z.string().default("") })).default([]),
+  constraints: z.array(z.string()).default([]), // shown to the candidate, LeetCode style
   data: z.string().default(""), // sample data for the candidate (shown to them)
   lookFor: z.array(z.string()).default([]), // interviewer only
-  hints: z.array(z.string()).default([]), // interviewer only
+  hints: z.array(z.string()).default([]), // in the app and at the end of the candidate's file
   followUps: z.array(z.string()).default([]), // interviewer only
   // interviewer only; one entry per approach and language, e.g. approach "1. Brute force – O(n²)" in Python and in JavaScript
-  solutions: z.array(z.object({ language: z.string(), code: z.string(), approach: z.string().default(""), explain: z.string().default("") })).default([]),
+  // run = example calls to add under the code, output = what running code + run prints (from really running it)
+  solutions: z.array(z.object({ language: z.string(), code: z.string(), approach: z.string().default(""), explain: z.string().default(""), run: z.string().default(""), output: z.string().default("") })).default([]),
   // interviewer only; a static HTML page showing what a finished build looks like (rendered sandboxed, no scripts)
   preview: z.string().default(""),
 });
