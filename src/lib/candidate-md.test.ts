@@ -23,6 +23,7 @@ describe("candidatePack", () => {
       for (const h of task.hints) expect(one).not.toContain(h);
       for (const l of task.lookFor) expect(one).not.toContain(l);
       for (const f of task.followUps) expect(one).not.toContain(f);
+      if (task.preview) expect(one).not.toContain("<!doctype html>");
     }
   });
 
