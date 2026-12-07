@@ -7,6 +7,7 @@ import { Loader } from "./bits";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
+import { Eye, EyeOff } from "lucide-react";
 
 export type Mode = "interviewer" | "admin";
 const MeContext = createContext<{ me: TeamMember; mode: Mode; setMode: (m: Mode) => void } | null>(null);
@@ -96,6 +97,20 @@ function forgetMe() {
   try { Object.keys(localStorage).filter((k) => k.startsWith("me:")).forEach((k) => localStorage.removeItem(k)); } catch { /* ignore */ }
 }
 
+// A password box with an eye button to show or hide what was typed.
+function PasswordInput(props: Omit<React.ComponentProps<typeof Input>, "type">) {
+  const [show, setShow] = useState(false);
+  return (
+    <div className="relative">
+      <Input {...props} type={show ? "text" : "password"} className="pr-10" />
+      <button type="button" onClick={() => setShow((v) => !v)} aria-label={show ? "Hide password" : "Show password"} aria-pressed={show}
+        className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-muted-foreground hover:text-foreground">
+        {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+      </button>
+    </div>
+  );
+}
+
 function Centered({ children }: { children: React.ReactNode }) {
   return <main className="flex flex-1 items-center justify-center p-6"><div className="w-full max-w-sm">{children}</div></main>;
 }
@@ -126,9 +141,9 @@ function SetPassword({ hasOne }: { hasOne: boolean }) {
       <p className="text-muted-foreground mt-1 mb-8">Next time, sign in with your email and this password. You stay signed in on this device until you sign out.</p>
       <form className="space-y-3" onSubmit={save}>
         <Label htmlFor="pw">Password</Label>
-        <Input id="pw" type="password" autoComplete="new-password" required autoFocus value={pw} onChange={(e) => setPw(e.target.value)} />
+        <PasswordInput id="pw" autoComplete="new-password" required autoFocus value={pw} onChange={(e) => setPw(e.target.value)} />
         <Label htmlFor="pw2">Type it again</Label>
-        <Input id="pw2" type="password" autoComplete="new-password" required value={again} onChange={(e) => setAgain(e.target.value)} />
+        <PasswordInput id="pw2" autoComplete="new-password" required value={again} onChange={(e) => setAgain(e.target.value)} />
         <Button type="submit" className="w-full" disabled={busy}>{busy ? "Saving…" : "Save password"}</Button>
         {hasOne && <Button type="button" variant="ghost" className="w-full" onClick={() => { markNewPassword(false); location.reload(); }}>Keep my current password</Button>}
       </form>
@@ -190,10 +205,13 @@ function SignIn() {
         <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); run(() => supabase.auth.signInWithPassword({ email: email.trim(), password })); }}>
           <Label htmlFor="email">Email</Label>
           <Input id="email" type="email" autoComplete="email" required autoFocus value={email} onChange={(e) => setEmail(e.target.value)} />
-          <Label htmlFor="password">Password</Label>
-          <Input id="password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+          <div className="flex items-center justify-between">
+            <Label htmlFor="password">Password</Label>
+            <button type="button" className="text-sm text-primary hover:underline" onClick={() => { setError(""); setStep("link"); }}>Forgot password?</button>
+          </div>
+          <PasswordInput id="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
           <Button type="submit" className="w-full" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</Button>
-          <Button type="button" variant="ghost" className="w-full" onClick={() => { setError(""); setStep("link"); }}>First time, or forgot your password?</Button>
+          <Button type="button" variant="ghost" className="w-full" onClick={() => { setError(""); setStep("link"); }}>First time here? Get a sign-in link</Button>
         </form>
       )}
       {step === "link" && (
