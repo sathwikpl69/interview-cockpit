@@ -74,7 +74,7 @@ export default function TeamPage() {
         try { await db.addMember(m); form.reset(); team.reload(); }
         catch (err) { toast.error((err as Error).message); return; }
         // Added either way; the invite email is a convenience, so a failed send says so and offers Send invite again.
-        try { await db.invite(m.email); toast.success(`${m.display_name} added and invited. The email has a sign-in code and a link that opens Interview Cockpit with their email filled in.`); }
+        try { await db.invite(m.email); toast.success(`${m.display_name} added and invited. The email has an Accept invite button that opens sign-in with their email filled in.`); }
         catch (err) { toast.error(`${m.display_name} was added, but the invite email failed: ${(err as Error).message}. Use Send invite to try again.`); }
       }}>
         <div className="space-y-1.5"><Label htmlFor="t-name">Name</Label><Input id="t-name" name="name" required placeholder="e.g. Asha Rao" /></div>

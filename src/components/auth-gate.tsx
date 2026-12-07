@@ -101,7 +101,8 @@ function Centered({ children }: { children: React.ReactNode }) {
 function SignIn() {
   // An invite email links here with ?invite=<email>; fill it in so they only press Send code.
   // SignIn only renders after the browser has checked the session, so window is always there.
-  const [email, setEmail] = useState(() => (typeof window === "undefined" ? "" : invitedEmail(window.location.search)));
+  const [invited] = useState(() => (typeof window === "undefined" ? "" : invitedEmail(window.location.search)));
+  const [email, setEmail] = useState(invited);
   const [code, setCode] = useState("");
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -111,13 +112,15 @@ function SignIn() {
     setBusy(true); setError("");
     const { error } = await fn();
     setBusy(false);
-    if (error) setError(error.message); else after?.();
+    // Supabase allows one code per email per minute; say it in plain words.
+    const wait = error?.message.match(/after (\d+) seconds/)?.[1];
+    if (error) setError(wait ? `A code was sent a moment ago. Check your inbox, or wait ${wait} seconds to ask for a new one.` : error.message); else after?.();
   }
 
   return (
     <Centered>
       <h1 className="text-2xl font-semibold tracking-tight">Interview Cockpit</h1>
-      <p className="text-muted-foreground mt-1 mb-8">Sign in with your work email. We send you a one-time code.</p>
+      <p className="text-muted-foreground mt-1 mb-8">{invited ? "You've been invited. Press Send code and we email you a one-time code to sign in." : "Sign in with your work email. We send you a one-time code."}</p>
       {!sent ? (
         <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); run(() => supabase.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: true } }), () => setSent(true)); }}>
           <Label htmlFor="email">Email</Label>

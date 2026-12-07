@@ -184,6 +184,8 @@ Then fill in `.env.local`:
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Same page → the **anon / publishable** key | ✅ Yes |
 | `GEMINI_API_KEY` | [aistudio.google.com/api-keys](https://aistudio.google.com/api-keys) → **Create API key** | Only for *Create a template with AI* |
 | `GEMINI_MODEL` | Leave out to use `gemini-flash-latest` | Optional |
+| `SMTP_USER`, `SMTP_PASS` | The mailbox that sends invites (for Gmail: the address and an [app password](https://myaccount.google.com/apppasswords)) | Only for *Send invite* |
+| `SMTP_HOST`, `SMTP_PORT` | Leave out for Gmail (`smtp.gmail.com`, `587`) | Optional |
 
 ```env
 NEXT_PUBLIC_SUPABASE_URL=https://abcd1234.supabase.co
