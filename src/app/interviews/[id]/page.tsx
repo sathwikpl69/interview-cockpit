@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { db, type InterviewRow } from "@/lib/db";
 import { missingForFinish, scoreInterview, type Ratings } from "@/lib/scoring";
@@ -18,6 +18,7 @@ import { BackButton, Person } from "@/components/person";
 import { RichText } from "@/components/rich-text";
 import { TaskCard } from "@/components/task-card";
 import { cn } from "@/lib/utils";
+import { hrBlock, sheetNotes, sheetScores } from "@/lib/hr-copy";
 
 export default function InterviewPage() {
   const { id } = useParams<{ id: string }>();
@@ -99,6 +100,20 @@ function Cockpit({ iv, cand, round, readOnly }: Props) {
       toast.success(`Saved: ${score.total}/100 · ${score.proceed ? "Proceed" : score.label}`);
     } catch (e) { toast.error(`Not finished: ${(e as Error).message}`); }
   }
+  async function copyText(text: string, done: string) {
+    try { await navigator.clipboard.writeText(text); toast.success(done); }
+    catch { toast.error("Could not copy – allow clipboard access for this site"); }
+  }
+  async function copyHr() {
+    const f = cand.fields;
+    const { html, text } = hrBlock({ t, ratings, score, notes, roundId: round.id, number: cand.number, name: cand.name,
+      usn: f.kind === "student" ? f.usn : undefined, branch: f.kind === "student" ? f.branch : undefined, slot: f.slot, interviewer: iv.interviewer_name });
+    try {
+      // HTML keeps the score table and the link when pasted into Outlook; plain text is the fallback for other apps.
+      await navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([html], { type: "text/html" }), "text/plain": new Blob([text], { type: "text/plain" }) })]);
+      toast.success("Copied – paste it into your Reply all on the HR thread");
+    } catch { copyText(text, "Copied as plain text – paste it into your Reply all on the HR thread"); }
+  }
   async function reopen() {
     try { await db.saveInterview(iv.id, { status: "in_progress" }); setStatus("in_progress"); }
     catch (e) { toast.error((e as Error).message); }
@@ -126,19 +141,31 @@ function Cockpit({ iv, cand, round, readOnly }: Props) {
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_400px] [&>*]:min-w-0">
         <StageContent t={t} stageId={stage.id} picks={picks[timer.stage]} onDownload={downloadTask} />
         <aside className="space-y-4 lg:sticky lg:top-4 lg:self-start">
-          <ScorePanel t={t} stageIndex={timer.stage} ratings={ratings} readOnly={readOnly || status === "done"} onRate={(c, v) => setRatings((r) => ({ ...r, [c]: v }))} />
+          <ScorePanel t={t} stageIndex={timer.stage} ratings={ratings} readOnly={readOnly || status === "done"} onRate={(c, v) => setRatings((r) => ({ ...r, [c]: v }))}
+            stageNotes={<>
+              <label htmlFor="stage-notes" className="text-sm font-medium">Notes for this stage: {stage.name}</label>
+              <Textarea id="stage-notes" rows={3} className="mt-2 bg-card" readOnly={readOnly || status === "done"} value={stageNotes[stage.id] ?? ""}
+                onChange={(e) => setStageNotes((n) => ({ ...n, [stage.id]: e.target.value }))} placeholder="What they said, hints given, red flags" />
+            </>} />
           <section className="rounded-lg border bg-card p-4">
-            <label htmlFor="stage-notes" className="text-sm font-medium">Notes for {stage.name}</label>
-            <Textarea id="stage-notes" rows={3} className="mt-2" readOnly={readOnly || status === "done"} value={stageNotes[stage.id] ?? ""}
-              onChange={(e) => setStageNotes((n) => ({ ...n, [stage.id]: e.target.value }))} placeholder="What they said, hints given, red flags" />
-            <label htmlFor="overall-notes" className="mt-3 block text-sm font-medium">Overall notes (goes to the mark sheet)</label>
+            <label htmlFor="overall-notes" className="block text-sm font-medium">Overall notes (goes to the mark sheet)</label>
             <Textarea id="overall-notes" rows={2} className="mt-2" readOnly={readOnly || status === "done"} value={notes} onChange={(e) => setNotes(e.target.value)} />
           </section>
           <section className="rounded-lg border bg-card p-4">
             <ResultLine score={score} />
             {!readOnly && (status === "done"
-              ? <div className="mt-3 flex items-center justify-between text-sm"><span className="text-pass font-medium">Interview finished and saved.</span>
-                  <Button variant="ghost" size="sm" onClick={reopen}>Edit scores</Button></div>
+              ? <>
+                  <div className="mt-3 flex items-center justify-between text-sm"><span className="text-pass font-medium">Interview finished and saved.</span>
+                    <Button variant="ghost" size="sm" onClick={reopen}>Edit scores</Button></div>
+                  <div className="mt-3 space-y-2 border-t pt-3">
+                    <Button className="w-full" onClick={copyHr}>Copy for HR mail</Button>
+                    <div className="grid grid-cols-2 gap-2">
+                      <Button variant="outline" size="sm" onClick={() => copyText(sheetScores(t, ratings), "Scores copied – click F13 in their sheet and paste")}>Copy scores (F13)</Button>
+                      <Button variant="outline" size="sm" onClick={() => copyText(sheetNotes(t, stageNotes, notes), "Notes copied – click C47 in their sheet and paste")}>Copy notes (C47)</Button>
+                    </div>
+                    <p className="text-xs text-muted-foreground">HR mail: paste into your Reply all on the HR thread. Scores and notes: paste into the candidate&apos;s sheet in the OneDrive workbook.</p>
+                  </div>
+                </>
               : <>
                   <Button className="mt-3 w-full" onClick={finish} disabled={missing.length > 0}>Finish interview and save scores</Button>
                   {missing.length > 0 && <p className="mt-2 text-xs text-muted-foreground">Still to fill in: {missing.join(" · ")}</p>}
@@ -231,7 +258,7 @@ function StageContent({ t, stageId, picks, onDownload }: { t: Template; stageId:
   );
 }
 
-function ScorePanel({ t, stageIndex, ratings, readOnly, onRate }: { t: Template; stageIndex: number; ratings: Ratings; readOnly: boolean; onRate: (c: string, v: number) => void }) {
+function ScorePanel({ t, stageIndex, ratings, readOnly, onRate, stageNotes }: { t: Template; stageIndex: number; ratings: Ratings; readOnly: boolean; onRate: (c: string, v: number) => void; stageNotes: ReactNode }) {
   const stageCriteria = t.stages[stageIndex].criteria;
   // First stage that scores a criterion; -1 = not tied to a stage (e.g. communication).
   // Every skill can be scored at any time; this stage's skills are highlighted and listed first.
@@ -256,10 +283,12 @@ function ScorePanel({ t, stageIndex, ratings, readOnly, onRate }: { t: Template;
         </p>
       )}
       <ul className="divide-y">
-        {order.map((c) => {
+        {/* This stage's notes sit right under its yellow rows (at the top when the stage scores nothing), so it is clear which stage they belong to. */}
+        {stageCriteria.length === 0 && <li className="bg-now-soft px-4 py-3 shadow-[inset_3px_0_0_var(--now)]">{stageNotes}</li>}
+        {order.map((c, i) => {
           const here = stageCriteria.includes(c.id), at = first(c.id);
           const when = here ? "this stage" : at === -1 ? "whole interview" : `stage ${at + 1}`;
-          return (
+          return [
             <li key={c.id} className={cn("px-4 py-2.5", here && "bg-now-soft shadow-[inset_3px_0_0_var(--now)]")}>
               <div className="flex items-center gap-2">
                 <button className="min-w-0 flex-1 text-left" onClick={() => setOpen(open === c.id ? null : c.id)} aria-expanded={open === c.id}>
@@ -283,8 +312,9 @@ function ScorePanel({ t, stageIndex, ratings, readOnly, onRate }: { t: Template;
                   <div><dt className="inline font-semibold">5 · </dt><dd className="inline">{c.excellent}</dd></div>
                 </dl>
               )}
-            </li>
-          );
+            </li>,
+            here && !stageCriteria.includes(order[i + 1]?.id) && <li key="stage-notes" className="bg-now-soft px-4 pb-3 pt-2 shadow-[inset_3px_0_0_var(--now)]">{stageNotes}</li>,
+          ];
         })}
       </ul>
     </section>
