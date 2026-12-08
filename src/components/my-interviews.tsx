@@ -57,7 +57,7 @@ export function MyInterviews() {
               <li key={c.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
                 <span className="w-8 tabular-nums text-muted-foreground">{c.number ? `#${c.number}` : ""}</span>
                 <div className="min-w-0 flex-1">
-                  <div className="font-medium">{c.name}</div>
+                  <div className="font-medium">{c.name}{c.fields.slot && <span className="ml-2 font-normal tabular-nums text-muted-foreground">{c.fields.slot}</span>}</div>
                   <div className="text-sm text-muted-foreground">{[c.fields.usn, c.fields.branch, c.fields.company].filter(Boolean).join(" · ")}{" · "}{round}</div>
                 </div>
                 {iv?.status === "done" && <><span className="w-16 text-right font-mono text-sm tabular-nums">{iv.total ?? "–"}/100</span><span className={cn("w-28 text-sm", iv.proceed ? "text-pass" : "text-muted-foreground")}>{iv.proceed ? "Proceed" : "Not proceeding"}</span></>}

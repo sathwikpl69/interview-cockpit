@@ -139,7 +139,7 @@ export default function RoundPage() {
           <table className="w-full text-sm">
             <thead className="border-b bg-muted/50 text-left text-muted-foreground">
               <tr>
-                <th className="px-3 py-2 font-medium">#</th><th className="px-3 py-2 font-medium">Candidate</th>
+                <th className="px-3 py-2 font-medium">#</th><th className="px-3 py-2 font-medium">When</th><th className="px-3 py-2 font-medium">Candidate</th>
                 <th className="px-3 py-2 font-medium">{t.candidateKind === "student" ? "USN · Branch" : "Company · Experience"}</th>
                 <th className="px-3 py-2 font-medium">Interviewer</th><th className="w-16 px-3 py-2 text-right font-medium">Score</th><th className="px-3 py-2 font-medium">Result</th><th className="px-3 py-2" />
               </tr>
@@ -148,6 +148,7 @@ export default function RoundPage() {
               {rows.map(({ c, ivs, mine, panel }) => (
                 <tr key={c.id} className="border-b last:border-0 hover:bg-muted/40">
                   <td className="px-3 py-2 tabular-nums text-muted-foreground">{c.number}</td>
+                  <td className="whitespace-nowrap px-3 py-2 tabular-nums">{c.fields.slot}</td>
                   <td className="min-w-44 px-3 py-2">
                     <button className="text-left font-medium hover:underline" onClick={() => setEditing(c)}>{c.name}</button>
                     {(c.fields.github || c.fields.resumeUrl) && (
@@ -179,7 +180,7 @@ export default function RoundPage() {
                   </td>
                 </tr>
               ))}
-              {rows.length === 0 && <tr><td colSpan={7} className="px-3 py-6 text-center text-muted-foreground">No candidates match &ldquo;{query}&rdquo;.</td></tr>}
+              {rows.length === 0 && <tr><td colSpan={8} className="px-3 py-6 text-center text-muted-foreground">No candidates match &ldquo;{query}&rdquo;.</td></tr>}
             </tbody>
           </table>
         </div>
